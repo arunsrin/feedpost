@@ -44,6 +44,10 @@ const TRACKING_PARAMS = new Set([
   "_hsmi",
 ]);
 
+const SKIP_BLOCK_TAGS = new Set(["script", "style", "noscript", "iframe", "object", "embed", "svg"]);
+const BLOCK_BREAK_TAGS = new Set(["br", "p", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "blockquote"]);
+const MAX_RAW_SUMMARY_HTML_CHARS = 16_384;
+
 export function decodeEntities(input: string): string {
   if (!input || !input.includes("&")) return input;
   return input.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (match, entity: string) => {
@@ -85,15 +89,105 @@ export function escapeHtml(input: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function findTagEnd(input: string, startIndex: number): number {
+  let quote: string | null = null;
+  for (let i = startIndex; i < input.length; i++) {
+    const ch = input[i]!;
+    if (quote) {
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === ">") {
+      return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Single-pass linear HTML-to-text stripper.
+ * - Drops HTML comments and skip-tags (<script>, <style>, etc.) even when unclosed.
+ * - Decodes HTML entities strictly on text nodes so literal &lt;T&gt; is preserved.
+ */
 export function stripHtml(input: string): string {
   if (!input) return "";
-  const withoutBlocks = input
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|iframe|object|embed|svg)[^>]*>[\s\S]*?<\/\1>/gi, " ");
-  const withSpaces = withoutBlocks
-    .replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/blockquote)\b[^>]*>/gi, " ")
-    .replace(/<[^>]+>/g, "");
-  return decodeEntities(withSpaces).replace(/\s+/g, " ").trim();
+  const parts: string[] = [];
+  let i = 0;
+  const len = input.length;
+  let lowerInput: string | null = null;
+
+  while (i < len) {
+    const lt = input.indexOf("<", i);
+    if (lt === -1) {
+      parts.push(decodeEntities(input.slice(i)));
+      break;
+    }
+
+    if (lt > i) {
+      parts.push(decodeEntities(input.slice(i, lt)));
+    }
+
+    // HTML comment
+    if (input.startsWith("<!--", lt)) {
+      const endComment = input.indexOf("-->", lt + 4);
+      i = endComment === -1 ? len : endComment + 3;
+      parts.push(" ");
+      continue;
+    }
+
+    const nextCh = input[lt + 1];
+    // Standalone '<' not starting a tag (e.g. "a < b")
+    if (!nextCh || !(/[a-zA-Z/!]/.test(nextCh))) {
+      parts.push("<");
+      i = lt + 1;
+      continue;
+    }
+
+    const tagEnd = findTagEnd(input, lt + 1);
+    if (tagEnd === -1) {
+      // Malformed unclosed tag at end of string
+      break;
+    }
+
+    const rawTag = input.slice(lt + 1, tagEnd).trim();
+    const isClosing = rawTag.startsWith("/");
+    const nameStart = isClosing ? 1 : 0;
+    const nameMatch = /^([a-zA-Z][a-zA-Z0-9:-]*)/.exec(rawTag.slice(nameStart));
+    const tagName = nameMatch ? nameMatch[1]!.toLowerCase() : "";
+    const isSelfClosing = !isClosing && rawTag.endsWith("/");
+
+    if (tagName && SKIP_BLOCK_TAGS.has(tagName) && !isClosing && !isSelfClosing) {
+      if (lowerInput === null) lowerInput = input.toLowerCase();
+      const closeToken = `</${tagName}`;
+      let searchPos = tagEnd + 1;
+      let closedAt = -1;
+      while (searchPos < len) {
+        const idx = lowerInput.indexOf(closeToken, searchPos);
+        if (idx === -1) break;
+        const afterName = input[idx + closeToken.length];
+        if (!afterName || /[\s>/]/.test(afterName)) {
+          const closeEnd = input.indexOf(">", idx + closeToken.length);
+          closedAt = closeEnd === -1 ? len : closeEnd + 1;
+          break;
+        }
+        searchPos = idx + closeToken.length;
+      }
+      // If unclosed, drop until EOF so script/style text cannot leak
+      i = closedAt === -1 ? len : closedAt;
+      parts.push(" ");
+      continue;
+    }
+
+    if (tagName && BLOCK_BREAK_TAGS.has(tagName)) {
+      parts.push(" ");
+    }
+
+    i = tagEnd + 1;
+  }
+
+  return parts.join("").replace(/\s+/g, " ").trim();
 }
 
 export function truncateText(input: string, maxChars: number): string {
@@ -108,8 +202,11 @@ export function truncateText(input: string, maxChars: number): string {
 }
 
 export function sanitizeSummary(raw: string | null | undefined, maxChars: number): string | null {
-  if (!raw) return null;
-  const plain = stripHtml(raw);
+  if (!raw || maxChars <= 0) return null;
+  const bounded = raw.length > MAX_RAW_SUMMARY_HTML_CHARS
+    ? raw.slice(0, MAX_RAW_SUMMARY_HTML_CHARS)
+    : raw;
+  const plain = stripHtml(bounded);
   if (!plain) return null;
   return truncateText(plain, maxChars);
 }
@@ -148,7 +245,6 @@ export function canonicalizeUrl(raw: string): string | null {
   for (const key of toDelete) {
     url.searchParams.delete(key);
   }
-  // Normalize hostname casing
   url.hostname = url.hostname.toLowerCase();
   return url.toString();
 }

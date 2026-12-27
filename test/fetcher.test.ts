@@ -98,4 +98,67 @@ describe("fetchFeedWithBudget", () => {
       expect(oversized.error).toContain("1 KiB");
     }
   });
+
+  it("strips conditional headers on cross-origin redirects and caps redirect loops", async () => {
+    let secondHeaders: Headers | undefined;
+    const crossOriginFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url === "https://a.example.com/rss") {
+        return new Response(null, { status: 301, headers: { location: "https://b.example.com/feed.xml" } });
+      }
+      secondHeaders = new Headers(init?.headers);
+      return new Response("<rss></rss>", { status: 200, headers: { "content-type": "application/xml" } });
+    };
+
+    const res = await fetchFeedWithBudget("https://a.example.com/rss", {
+      etag: '"secret-etag"',
+      lastModified: "Sun, 27 Dec 2026 00:00:00 GMT",
+      maxBodyBytes: 10240,
+      budget: { remaining: 10 },
+      fetchFn: crossOriginFetch,
+    });
+    expect(res.kind).toBe("ok");
+    expect(secondHeaders?.get("If-None-Match")).toBeNull();
+    expect(secondHeaders?.get("If-Modified-Since")).toBeNull();
+
+    const loopFetch: typeof fetch = async () =>
+      new Response(null, { status: 302, headers: { location: "https://loop.example.com/rss" } });
+    const loopRes = await fetchFeedWithBudget("https://loop.example.com/rss", {
+      maxBodyBytes: 10240,
+      budget: { remaining: 10 },
+      fetchFn: loopFetch,
+    });
+    expect(loopRes.kind).toBe("error");
+    if (loopRes.kind === "error") expect(loopRes.error).toContain("Too many redirects");
+
+    const badRedirectFetch: typeof fetch = async () =>
+      new Response(null, { status: 302, headers: { location: "javascript:alert(1)" } });
+    const badRes = await fetchFeedWithBudget("https://a.example.com/bad", {
+      maxBodyBytes: 10240,
+      budget: { remaining: 10 },
+      fetchFn: badRedirectFetch,
+    });
+    expect(badRes.kind).toBe("error");
+  });
+
+  it("decodes non-UTF-8 (ISO-8859-1) feeds using Content-Type charset and XML prolog", async () => {
+    // "café" in ISO-8859-1: 63 61 66 e9
+    const latinBytes = new Uint8Array([
+      ...new TextEncoder().encode('<?xml version="1.0" encoding="ISO-8859-1"?><rss version="2.0"><channel><title>caf'),
+      0xe9,
+      ...new TextEncoder().encode('</title></channel></rss>'),
+    ]);
+    const mockFetch: typeof fetch = async () =>
+      new Response(latinBytes, { status: 200, headers: { "content-type": "application/xml" } });
+
+    const res = await fetchFeedWithBudget("https://latin.example.com/rss", {
+      maxBodyBytes: 10240,
+      budget: { remaining: 10 },
+      fetchFn: mockFetch,
+    });
+    expect(res.kind).toBe("ok");
+    if (res.kind === "ok") {
+      expect(res.body).toContain("café");
+    }
+  });
 });

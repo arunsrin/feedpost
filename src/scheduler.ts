@@ -119,12 +119,21 @@ export function getDueBuckets(
   );
 }
 
-export function buildSlotKey(cadenceHours: CadenceHours, nowSec: number, timezone: string): string {
+export function buildSlotKey(
+  cadenceHours: CadenceHours,
+  nowSec: number,
+  timezone: string,
+  force = false,
+): string {
   const local = getLocalParts(nowSec, timezone);
   const yyyy = String(local.year).padStart(4, "0");
   const mm = String(local.month).padStart(2, "0");
   const dd = String(local.day).padStart(2, "0");
   const hh = String(local.hour).padStart(2, "0");
+  if (force) {
+    const min = String(local.minute).padStart(2, "0");
+    return `${cadenceHours}h:${yyyy}-${mm}-${dd}T${hh}:${min}${local.offsetStr}:force-${nowSec}`;
+  }
   return `${cadenceHours}h:${yyyy}-${mm}-${dd}T${hh}:00${local.offsetStr}`;
 }
 
@@ -133,7 +142,11 @@ export function shouldRunRetentionCleanup(nowSec: number, timezone: string): boo
   return local.hour === 3 && local.minute === 0;
 }
 
-export function calculateBackoffSeconds(consecutiveErrors: number, retryAfterHeader?: string | null): number {
+export function calculateBackoffSeconds(
+  consecutiveErrors: number,
+  retryAfterHeader?: string | null,
+  nowSec = Math.floor(Date.now() / 1000),
+): number {
   const errors = Math.max(1, consecutiveErrors);
   const expBackoff = Math.min(48 * 3600, 3600 * Math.pow(2, errors - 1));
   if (!retryAfterHeader) return expBackoff;
@@ -147,7 +160,7 @@ export function calculateBackoffSeconds(consecutiveErrors: number, retryAfterHea
   } else {
     const retryDateMs = Date.parse(trimmed);
     if (Number.isFinite(retryDateMs)) {
-      const deltaSec = Math.ceil((retryDateMs - Date.now()) / 1000);
+      const deltaSec = Math.ceil(retryDateMs / 1000 - nowSec);
       if (deltaSec > 0) {
         return Math.min(48 * 3600, Math.max(expBackoff, deltaSec));
       }

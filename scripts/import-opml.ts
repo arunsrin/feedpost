@@ -45,8 +45,8 @@ export function slugify(input: string): string {
   return input
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
+    .slice(0, 48)
+    .replace(/^-+|-+$/g, "");
 }
 
 export function generateFeedId(urlStr: string, existingIds: Set<string>): string {
@@ -223,8 +223,13 @@ function runCli(argv: string[]): void {
     const arg = args[i]!;
     if (arg === "--dry-run") {
       dryRun = true;
-    } else if (arg === "--config" && args[i + 1]) {
-      configPath = path.resolve(process.cwd(), args[i + 1]!);
+    } else if (arg === "--config") {
+      const next = args[i + 1];
+      if (!next) {
+        console.error("Missing value for --config flag");
+        process.exit(1);
+      }
+      configPath = path.resolve(process.cwd(), next);
       i += 1;
     } else if (!arg.startsWith("-")) {
       opmlPath = path.resolve(process.cwd(), arg);
@@ -243,6 +248,10 @@ function runCli(argv: string[]): void {
 
   const existingConfig = loadConfig(configPath);
   const opmlXml = readFileSync(opmlPath, "utf8");
+  if (!/<opml[\s>]/i.test(opmlXml) && !/<outline[\s>]/i.test(opmlXml)) {
+    console.error(`File does not appear to be valid OPML (missing <opml> / <outline>): ${opmlPath}`);
+    process.exit(1);
+  }
   const result = mergeOpmlIntoConfig(existingConfig, opmlXml);
 
   console.log(`OPML import summary${dryRun ? " (dry run)" : ""}:`);

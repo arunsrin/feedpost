@@ -4,6 +4,7 @@ export const INITIAL_SUBREQUEST_BUDGET = 40;
 export const MIN_SUBREQUESTS_TO_START_FEED = 4;
 const MAX_REDIRECTS = 3;
 const FETCH_TIMEOUT_MS = 8000;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 export interface FetchBudget {
   remaining: number;
@@ -36,7 +37,32 @@ export type FetchFeedResult =
       kind: "budget_exhausted";
     };
 
-async function readBodyWithCap(response: Response, maxBytes: number): Promise<string> {
+function sniffCharset(contentType: string, bytes: Uint8Array): string {
+  const ctMatch = /charset\s*=\s*["']?([^"';\s]+)/i.exec(contentType);
+  if (ctMatch && ctMatch[1]) {
+    return ctMatch[1].trim();
+  }
+
+  const headLen = Math.min(bytes.byteLength, 256);
+  const headAscii = new TextDecoder("ascii").decode(bytes.subarray(0, headLen));
+  const xmlMatch = /<\?xml[^>]*encoding\s*=\s*["']([^"']+)["']/i.exec(headAscii);
+  if (xmlMatch && xmlMatch[1]) {
+    return xmlMatch[1].trim();
+  }
+
+  return "utf-8";
+}
+
+function decodeBytes(bytes: Uint8Array, contentType: string): string {
+  const label = sniffCharset(contentType, bytes);
+  try {
+    return new TextDecoder(label).decode(bytes);
+  } catch {
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+}
+
+async function readBodyWithCap(response: Response, maxBytes: number, contentType: string): Promise<string> {
   const contentLengthHeader = response.headers.get("content-length");
   if (contentLengthHeader) {
     const contentLength = Number.parseInt(contentLengthHeader, 10);
@@ -47,12 +73,11 @@ async function readBodyWithCap(response: Response, maxBytes: number): Promise<st
   }
 
   if (!response.body) {
-    const text = await response.text();
-    const byteLen = new TextEncoder().encode(text).byteLength;
-    if (byteLen > maxBytes) {
+    const buf = new Uint8Array(await response.arrayBuffer());
+    if (buf.byteLength > maxBytes) {
       throw new Error(`Feed exceeds ${Math.round(maxBytes / 1024)} KiB limit`);
     }
-    return text;
+    return decodeBytes(buf, contentType);
   }
 
   const reader = response.body.getReader();
@@ -81,7 +106,7 @@ async function readBodyWithCap(response: Response, maxBytes: number): Promise<st
     combined.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder("utf-8").decode(combined);
+  return decodeBytes(combined, contentType);
 }
 
 export async function fetchFeedWithBudget(
@@ -114,6 +139,8 @@ export async function fetchFeedWithBudget(
   if (options.etag) headers.set("If-None-Match", options.etag);
   if (options.lastModified) headers.set("If-Modified-Since", options.lastModified);
 
+  const initialOrigin = new URL(currentUrl).origin;
+
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     if (options.budget.remaining <= 0) {
       return { kind: "budget_exhausted" };
@@ -133,20 +160,27 @@ export async function fetchFeedWithBudget(
       return { kind: "error", error: msg, retryAfter: null };
     }
 
-    if (response.status >= 300 && response.status < 400 && response.status !== 304) {
+    if (REDIRECT_STATUSES.has(response.status)) {
+      const location = response.headers.get("location");
+      await response.body?.cancel().catch(() => {});
       if (hop === MAX_REDIRECTS) {
         return { kind: "error", error: `Too many redirects (>${MAX_REDIRECTS})`, retryAfter: null };
       }
-      const location = response.headers.get("location");
       const nextUrl = resolveSafeUrl(location, currentUrl);
       if (!nextUrl) {
         return { kind: "error", error: "Invalid redirect target URL", retryAfter: null };
+      }
+      // Never leak conditional validators across origins or to a different endpoint
+      if (new URL(nextUrl).origin !== initialOrigin) {
+        headers.delete("If-None-Match");
+        headers.delete("If-Modified-Since");
       }
       currentUrl = nextUrl;
       continue;
     }
 
     if (response.status === 304) {
+      await response.body?.cancel().catch(() => {});
       return {
         kind: "not_modified",
         etag: response.headers.get("etag") ?? options.etag ?? null,
@@ -155,24 +189,28 @@ export async function fetchFeedWithBudget(
     }
 
     if (response.status === 410) {
+      await response.body?.cancel().catch(() => {});
       return { kind: "gone", error: "HTTP 410 Gone" };
     }
 
     if (!response.ok) {
+      const retryAfter = response.headers.get("retry-after");
+      await response.body?.cancel().catch(() => {});
       return {
         kind: "error",
         error: `HTTP ${response.status} ${response.statusText}`.trim(),
-        retryAfter: response.headers.get("retry-after"),
+        retryAfter,
       };
     }
 
     try {
-      const body = await readBodyWithCap(response, options.maxBodyBytes);
+      const contentType = response.headers.get("content-type") ?? "";
+      const body = await readBodyWithCap(response, options.maxBodyBytes, contentType);
       return {
         kind: "ok",
         finalUrl: currentUrl,
         body,
-        contentType: response.headers.get("content-type") ?? "",
+        contentType,
         etag: response.headers.get("etag"),
         lastModified: response.headers.get("last-modified"),
       };

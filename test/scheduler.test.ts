@@ -79,5 +79,14 @@ describe("scheduler (Asia/Kolkata +05:30)", () => {
     expect(calculateBackoffSeconds(2)).toBe(7200);
     expect(calculateBackoffSeconds(10)).toBe(48 * 3600);
     expect(calculateBackoffSeconds(1, "10800")).toBe(10800);
+
+    const fixedNow = istToUnix("2026-12-27T12:00:00");
+    const retryDate = new Date((fixedNow + 7200) * 1000).toUTCString();
+    expect(calculateBackoffSeconds(1, retryDate, fixedNow)).toBe(7200);
+
+    const normalSlot = buildSlotKey(6, fixedNow, "Asia/Kolkata", false);
+    const forcedSlot = buildSlotKey(6, fixedNow + 900, "Asia/Kolkata", true);
+    expect(forcedSlot).not.toBe(normalSlot);
+    expect(forcedSlot).toContain(":force-");
   });
 });

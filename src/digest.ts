@@ -1,4 +1,4 @@
-import { createMimeMessage } from "mimetext";
+import { createMimeMessage } from "mimetext/browser";
 import { formatLocalDate, formatLocalDateTime } from "./scheduler.js";
 import { escapeHtml, resolveSafeUrl, stripHeaderCrlf } from "./sanitize.js";
 import type {
@@ -95,6 +95,50 @@ export function buildDigestSubject(
   );
 }
 
+/**
+ * RFC 2045 quoted-printable encoder for UTF-8 content.
+ * Guarantees every output line is <= 76 ASCII octets using CRLF line breaks.
+ */
+export function encodeQuotedPrintable(input: string): string {
+  const normalized = input.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  const logicalLines = normalized.split("\n");
+  const encoder = new TextEncoder();
+  const maxLineLen = 76;
+  const outLines: string[] = [];
+
+  for (const logicalLine of logicalLines) {
+    const bytes = encoder.encode(logicalLine);
+    let current = "";
+
+    for (let i = 0; i < bytes.length; i++) {
+      const byte = bytes[i]!;
+      const isLast = i === bytes.length - 1;
+      const isPrintableAscii = byte >= 33 && byte <= 126 && byte !== 61; // exclude '='
+      const isSpaceOrTab = byte === 32 || byte === 9;
+
+      let token: string;
+      if (isPrintableAscii || (isSpaceOrTab && !isLast)) {
+        token = String.fromCharCode(byte);
+      } else {
+        token = `=${byte.toString(16).toUpperCase().padStart(2, "0")}`;
+      }
+
+      // Reserve 1 char for soft line break '=' if more bytes follow
+      const limit = isLast ? maxLineLen : maxLineLen - 1;
+      if (current.length + token.length > limit) {
+        outLines.push(`${current}=`);
+        current = token;
+      } else {
+        current += token;
+      }
+    }
+
+    outLines.push(current);
+  }
+
+  return outLines.join("\r\n");
+}
+
 function renderPlainText(input: BuildDigestInput, groups: CategoryGroup[]): string {
   const lines: string[] = [];
   const dateLabel = formatLocalDate(input.nowSec, input.timezone);
@@ -180,23 +224,25 @@ function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
 
         const metaHtml =
           metaParts.length > 0
-            ? `<div style="margin:3px 0 0 0;font-size:12px;opacity:0.68;">${metaParts.join(" &middot; ")}</div>`
+            ? `\n  <div style="margin:3px 0 0 0;font-size:12px;opacity:0.68;">${metaParts.join(" &middot; ")}</div>`
             : "";
 
         const summaryHtml = item.summary
-          ? `<div style="margin:5px 0 0 0;font-size:13.5px;line-height:1.5;opacity:0.88;">${escapeHtml(item.summary)}</div>`
+          ? `\n  <div style="margin:5px 0 0 0;font-size:13.5px;line-height:1.5;opacity:0.88;">${escapeHtml(item.summary)}</div>`
           : "";
 
         itemRows.push(
-          `<div style="margin:0 0 14px 0;padding:0;">${titleHtml}${metaHtml}${summaryHtml}</div>`,
+          `<div style="margin:0 0 14px 0;padding:0;">\n  ${titleHtml}${metaHtml}${summaryHtml}\n</div>`,
         );
       }
 
       sectionsHtml.push(
-        `<section style="margin:0 0 18px 0;padding:14px 16px;border:1px solid rgba(128,128,128,0.22);border-radius:8px;">` +
-          `<h2 style="margin:0 0 12px 0;padding:0 0 6px 0;border-bottom:1px solid rgba(128,128,128,0.18);font-size:14px;font-weight:700;">${escapeHtml(feedGroup.feedTitle)}</h2>` +
-          itemRows.join("") +
+        [
+          `<section style="margin:0 0 18px 0;padding:14px 16px;border:1px solid rgba(128,128,128,0.22);border-radius:8px;">`,
+          `<h2 style="margin:0 0 12px 0;padding:0 0 6px 0;border-bottom:1px solid rgba(128,128,128,0.18);font-size:14px;font-weight:700;">${escapeHtml(feedGroup.feedTitle)}</h2>`,
+          itemRows.join("\n"),
           `</section>`,
+        ].join("\n"),
       );
     }
   }
@@ -208,38 +254,43 @@ function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
 
   const errorsHtml =
     input.feedErrors.length > 0
-      ? `<section style="margin:20px 0 0 0;padding:12px 14px;border:1px solid rgba(220,38,38,0.35);border-radius:8px;">` +
-        `<h3 style="margin:0 0 8px 0;font-size:13px;font-weight:700;color:#dc2626;">Feed Errors</h3>` +
-        `<ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;">` +
-        input.feedErrors
-          .map((err) => {
+      ? [
+          `<section style="margin:20px 0 0 0;padding:12px 14px;border:1px solid rgba(220,38,38,0.35);border-radius:8px;">`,
+          `<h3 style="margin:0 0 8px 0;font-size:13px;font-weight:700;color:#dc2626;">Feed Errors</h3>`,
+          `<ul style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;">`,
+          ...input.feedErrors.map((err) => {
             const detail = err.last_error ? ` &mdash; ${escapeHtml(err.last_error)}` : "";
             return `<li><strong>${escapeHtml(err.title)}</strong> (${err.consecutive_errors} consecutive errors)${detail}</li>`;
-          })
-          .join("") +
-        `</ul></section>`
+          }),
+          `</ul>`,
+          `</section>`,
+        ].join("\n")
       : "";
 
   return [
     `<!doctype html>`,
     `<html lang="en">`,
-    `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"></head>`,
+    `<head>`,
+    `<meta charset="utf-8">`,
+    `<meta name="viewport" content="width=device-width,initial-scale=1">`,
+    `<meta name="color-scheme" content="light dark">`,
+    `</head>`,
     `<body style="margin:0;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.45;">`,
     `<div style="max-width:640px;margin:0 auto;">`,
     `<header style="margin:0 0 18px 0;padding-bottom:10px;border-bottom:2px solid #0284c7;">`,
     `<div style="font-size:18px;font-weight:700;">${heading}</div>`,
     `<div style="margin-top:2px;font-size:12.5px;opacity:0.7;">${dateLabel} &middot; ${input.items.length} ${input.items.length === 1 ? "item" : "items"}</div>`,
     `</header>`,
-    sectionsHtml.join(""),
-    overflowHtml,
-    errorsHtml,
+    ...sectionsHtml,
+    ...(overflowHtml ? [overflowHtml] : []),
+    ...(errorsHtml ? [errorsHtml] : []),
     `<footer style="margin:24px 0 0 0;padding-top:10px;border-top:1px solid rgba(128,128,128,0.2);font-size:11.5px;opacity:0.6;">`,
     `Bucket: ${input.cadenceHours}h &middot; Slot: ${escapeHtml(input.slotKey)}`,
     `</footer>`,
     `</div>`,
     `</body>`,
     `</html>`,
-  ].join("");
+  ].join("\n");
 }
 
 export function buildDigestMessage(input: BuildDigestInput): DigestMessage {
@@ -281,8 +332,16 @@ export function buildRawMime(msg: DigestMessage): string {
   mime.setHeader("Auto-Submitted", "auto-generated");
   mime.setHeader("List-Id", stripHeaderCrlf(msg.listId));
   mime.setHeader("Message-ID", stripHeaderCrlf(msg.messageId));
-  mime.setHeader("Date", msg.date.toUTCString());
-  mime.addMessage({ contentType: "text/plain", data: msg.text });
-  mime.addMessage({ contentType: "text/html", data: msg.html });
+  mime.setHeader("Date", msg.date.toUTCString().replace(/GMT|UTC/gi, "+0000"));
+  mime.addMessage({
+    contentType: "text/plain",
+    encoding: "quoted-printable",
+    data: encodeQuotedPrintable(msg.text),
+  });
+  mime.addMessage({
+    contentType: "text/html",
+    encoding: "quoted-printable",
+    data: encodeQuotedPrintable(msg.html),
+  });
   return mime.asRaw();
 }

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { mergeOpmlIntoConfig, parseOpml } from "../scripts/import-opml.js";
+import { mergeOpmlIntoConfig, parseOpml, slugify } from "../scripts/import-opml.js";
 import { generateSyncSql, validateConfig } from "../scripts/sync-feeds.js";
 import type { FeedsConfigFile } from "../src/types.js";
+import { FakeD1Database } from "./mocks/fake-d1.js";
 
 const fixtureOpml = readFileSync(path.resolve(__dirname, "fixtures/sample.opml"), "utf8");
 
@@ -129,5 +130,68 @@ describe("OPML import & sync SQL", () => {
       ],
     };
     expect(() => validateConfig(badCadence)).toThrow(/cadenceHours/);
+  });
+
+  it("trims trailing hyphens after slicing in slugify() and handles feed URL updates on same id", () => {
+    const longSlug = slugify("a".repeat(47) + "-trailing-word");
+    expect(longSlug.length).toBeLessThanOrEqual(48);
+    expect(longSlug.endsWith("-")).toBe(false);
+
+    const fakeDb = new FakeD1Database();
+    try {
+      const initialSql = generateSyncSql(
+        {
+          timezone: "Asia/Kolkata",
+          defaultCadenceHours: 6,
+          quietHours: { start: 0, end: 6 },
+          maxItemsPerDigest: 40,
+          maxSummaryChars: 320,
+          feeds: [
+            {
+              id: "same-id",
+              url: "http://example.com/old-rss",
+              title: "Example",
+              cadenceHours: 6,
+              enabled: true,
+            },
+          ],
+        },
+        1_700_000_000,
+      );
+      fakeDb.sqlite.exec(initialSql);
+
+      const updatedSql = generateSyncSql(
+        {
+          timezone: "Asia/Kolkata",
+          defaultCadenceHours: 6,
+          quietHours: { start: 0, end: 6 },
+          maxItemsPerDigest: 40,
+          maxSummaryChars: 320,
+          feeds: [
+            {
+              id: "same-id",
+              url: "https://example.com/new-rss",
+              title: "Example Updated",
+              cadenceHours: 4,
+              enabled: true,
+            },
+          ],
+        },
+        1_700_000_100,
+      );
+      fakeDb.sqlite.exec(updatedSql);
+
+      const row = fakeDb.sqlite
+        .prepare(`SELECT id, url, title, cadence_hours FROM feeds WHERE id = 'same-id'`)
+        .get() as { id: string; url: string; title: string; cadence_hours: number };
+      expect(row).toEqual({
+        id: "same-id",
+        url: "https://example.com/new-rss",
+        title: "Example Updated",
+        cadence_hours: 4,
+      });
+    } finally {
+      fakeDb.close();
+    }
   });
 });

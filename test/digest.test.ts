@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDigestMessage, buildRawMime } from "../src/digest.js";
+import { buildDigestMessage, buildRawMime, encodeQuotedPrintable } from "../src/digest.js";
 import type { UnsentItemRow } from "../src/types.js";
 
 const nowSec = Math.floor(Date.parse("2026-12-27T14:00:00+05:30") / 1000);
@@ -96,5 +96,49 @@ describe("digest builder & MIME assembly", () => {
     });
 
     expect(msg.subject).toBe("[feedpost · 4h] 1 new item — Cloudflare Blog");
+  });
+
+  it("emits RFC 5322 quoted-printable UTF-8 MIME with all lines <= 998 bytes on a 40-item digest", () => {
+    const fortyItems: UnsentItemRow[] = Array.from({ length: 40 }, (_, i) => ({
+      id: `item-${i}`,
+      feed_id: `feed-${i % 8}`,
+      feed_title: `Feed ${i % 8} — Notes · Tech`,
+      feed_category: "Subscriptions",
+      url: `https://example.com/posts/${i}?utm_source=test`,
+      title: `Post #${i}: UTF-8 “smart quotes” & café — long heading ${"word ".repeat(6)}`,
+      author: "Author Name",
+      summary: `Summary ${i} with non-ASCII chars: — · … “quoted” café résumé.`,
+      published_at: nowSec - i * 60,
+      fetched_at: nowSec - i * 30,
+    }));
+
+    const msg = buildDigestMessage({
+      cadenceHours: 6,
+      slotKey: "6h:2026-12-27T14:00+05:30",
+      items: fortyItems,
+      overflowCount: 0,
+      feedErrors: [],
+      timezone: "Asia/Kolkata",
+      senderName: "feedpost",
+      senderAddress: "digest@digest.example.com",
+      recipientAddress: "reader@example.com",
+      nowSec,
+    });
+
+    const raw = buildRawMime(msg);
+    expect(raw).toContain("Content-Transfer-Encoding: quoted-printable");
+    expect(raw).toContain("\r\n");
+    expect(raw).toContain("+0000");
+
+    const lines = raw.split("\r\n");
+    for (const line of lines) {
+      expect(new TextEncoder().encode(line).byteLength).toBeLessThanOrEqual(998);
+    }
+
+    // Direct quoted-printable encoder keeps lines <= 76 octets
+    const encoded = encodeQuotedPrintable("café — “smart quotes” = test " + "a".repeat(120));
+    for (const qpLine of encoded.split("\r\n")) {
+      expect(qpLine.length).toBeLessThanOrEqual(76);
+    }
   });
 });

@@ -264,5 +264,51 @@ describe("end-to-end worker scheduled() & fetch()", () => {
       { mailer },
     );
     expect(okRes.status).toBe(200);
+
+    const badBucket = await handleFetch(
+      new Request("https://worker.example/admin/run?bucket=5", {
+        method: "POST",
+        headers: { Authorization: "Bearer secret-token" },
+      }),
+      env,
+      { mailer },
+    );
+    expect(badBucket.status).toBe(400);
+  });
+
+  it("resets error_notified_at after feed recovery and retains unsent items during 03:00 IST cleanup", async () => {
+    const t0 = istToUnix("2026-12-27T08:00:00");
+    fakeDb.sqlite
+      .prepare(
+        `INSERT INTO feeds (id, url, title, cadence_hours, enabled, seeded_at, next_poll_at, consecutive_errors, last_error, error_notified_at)
+         VALUES ('rec', 'https://rec.example.com/rss', 'Recover Feed', 6, 1, ?, ?, 5, 'HTTP 500', ?)`,
+      )
+      .run(t0 - 10_000, t0, t0 - 3600);
+
+    const mockFetch: typeof fetch = async () => new Response(null, { status: 304 });
+    await runScheduledTick(env, { nowSec: t0, fetchFn: mockFetch, mailer });
+
+    const recRow = fakeDb.sqlite
+      .prepare(`SELECT consecutive_errors, error_notified_at, last_error FROM feeds WHERE id = 'rec'`)
+      .get() as { consecutive_errors: number; error_notified_at: number | null; last_error: string | null };
+    expect(recRow).toEqual({ consecutive_errors: 0, error_notified_at: null, last_error: null });
+
+    // Retention test at 03:00 IST
+    const cleanupSec = istToUnix("2026-12-28T03:00:00");
+    const oldTs = cleanupSec - 100 * 24 * 3600;
+    fakeDb.sqlite
+      .prepare(`INSERT INTO items (id, feed_id, url, title, fetched_at, sent_at) VALUES ('old-sent', 'rec', 'https://rec.example.com/1', 'Old Sent', ?, ?)`)
+      .run(oldTs, oldTs);
+    fakeDb.sqlite
+      .prepare(`INSERT INTO items (id, feed_id, url, title, fetched_at, sent_at) VALUES ('old-unsent', 'rec', 'https://rec.example.com/2', 'Old Unsent', ?, NULL)`)
+      .run(oldTs);
+
+    const cleanupRes = await runScheduledTick(env, { nowSec: cleanupSec, fetchFn: mockFetch, mailer });
+    expect(cleanupRes.retentionRan).toBe(true);
+
+    const remaining = fakeDb.sqlite
+      .prepare(`SELECT id FROM items ORDER BY id`)
+      .all() as Array<{ id: string }>;
+    expect(remaining.map((r) => r.id)).toEqual(["old-unsent"]);
   });
 });

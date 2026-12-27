@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS items (
   summary             TEXT,             -- Plain text, truncated to maxSummaryChars
   published_at        INTEGER,          -- Unix seconds (from feed, nullable)
   fetched_at          INTEGER NOT NULL, -- Unix seconds
-  digest_id           INTEGER REFERENCES digests(id),
+  digest_id           INTEGER REFERENCES digests(id) ON DELETE SET NULL,
   sent_at             INTEGER           -- NULL = queued; non-NULL = sent or baseline-seeded
 );
 

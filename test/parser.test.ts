@@ -19,6 +19,7 @@ describe("parseFeed", () => {
     expect(feed.items).toHaveLength(2);
 
     expect(feed.items[0]!.guid).toBe("post-1");
+    expect(feed.items[0]!.title).toBe("Hello <World> & Friends");
     expect(feed.items[0]!.author).toBe("Arun");
     expect(feed.items[0]!.summary).toContain("great post");
     expect(feed.items[0]!.summary).toContain("“smart quotes”");
@@ -76,5 +77,71 @@ describe("parseFeed", () => {
     const out = truncateText("one two three four five six seven eight", 18);
     expect(out.length).toBeLessThanOrEqual(18);
     expect(out.endsWith("…")).toBe(true);
+  });
+
+  it("parses RSS 1.0 (RDF) where <item> elements are siblings of <channel>", () => {
+    const rdf = `<?xml version="1.0" encoding="UTF-8"?>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+        <channel rdf:about="https://rdf.example.com/">
+          <title>RDF Sample</title>
+          <link>https://rdf.example.com/</link>
+        </channel>
+        <item rdf:about="https://rdf.example.com/1">
+          <title>First RDF Item</title>
+          <link>https://rdf.example.com/1</link>
+          <description>Hello from RSS 1.0</description>
+          <dc:date>2026-12-27T01:00:00Z</dc:date>
+        </item>
+      </rdf:RDF>`;
+    const parsed = parseFeed(rdf, "https://rdf.example.com/rss.rdf", "application/rdf+xml");
+    expect(parsed.format).toBe("rss");
+    expect(parsed.title).toBe("RDF Sample");
+    expect(parsed.items).toHaveLength(1);
+    expect(parsed.items[0]!.title).toBe("First RDF Item");
+    expect(parsed.items[0]!.summary).toBe("Hello from RSS 1.0");
+  });
+
+  it("handles self-closing tags and CDATA containing literal </item> / </entry>", () => {
+    const atom = `<?xml version="1.0" encoding="utf-8"?>
+      <feed xmlns="http://www.w3.org/2005/Atom">
+        <title>Edge Cases</title>
+        <entry>
+          <id>e1</id>
+          <title>Entry One</title>
+          <link href="https://edge.example.com/1"/>
+          <author/>
+          <summary/>
+          <content type="html"><![CDATA[<p>Discussing literal &lt;/entry&gt; and </entry> inside CDATA</p>]]></content>
+        </entry>
+        <entry>
+          <id>e2</id>
+          <title>Entry Two</title>
+          <link href="https://edge.example.com/2"/>
+          <summary type="html">&lt;p&gt;Using List&amp;lt;T&amp;gt; and a &amp;lt; b&lt;/p&gt;</summary>
+        </entry>
+      </feed>`;
+    const parsed = parseFeed(atom, "https://edge.example.com/feed.xml", "application/atom+xml");
+    expect(parsed.items).toHaveLength(2);
+    expect(parsed.items[0]!.title).toBe("Entry One");
+    expect(parsed.items[0]!.author).toBeNull();
+    expect(parsed.items[0]!.summary).toContain("</entry>");
+    expect(parsed.items[1]!.title).toBe("Entry Two");
+    expect(parsed.items[1]!.summary).toContain("List<T>");
+    expect(parsed.items[1]!.summary).toContain("a < b");
+  });
+
+  it("rejects HTML error pages even if they mention <channel> or <feed>", () => {
+    const html = `<!doctype html><html><body><p>Check out our <channel> info</p></body></html>`;
+    expect(() => parseFeed(html, "https://err.example.com/rss", "text/html")).toThrow(/HTML page/);
+  });
+
+  it("drops unclosed <script> text in summaries instead of leaking it", () => {
+    const rss = `<?xml version="1.0"?><rss version="2.0"><channel><title>XSS</title><item>
+      <title>Test</title><link>https://xss.example.com/1</link>
+      <description><![CDATA[<p>Safe intro.</p><script>window.evil='leak';]]></description>
+    </item></channel></rss>`;
+    const parsed = parseFeed(rss, "https://xss.example.com/rss", "application/rss+xml");
+    expect(parsed.items[0]!.summary).toBe("Safe intro.");
+    expect(parsed.items[0]!.summary).not.toContain("evil");
   });
 });

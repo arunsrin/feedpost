@@ -82,11 +82,15 @@ async function computeItemId(
   return sha256Hex(`${feedId}:${stableKey}`);
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
+async function timingSafeTokenEqual(a: string, b: string): Promise<boolean> {
+  // Hash both inputs to fixed 32-byte digests so comparison never leaks length
   const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
+  const [ah, bh] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(a)),
+    crypto.subtle.digest("SHA-256", enc.encode(b)),
+  ]);
+  const ab = new Uint8Array(ah);
+  const bb = new Uint8Array(bh);
   let diff = 0;
   for (let i = 0; i < ab.length; i++) {
     diff |= ab[i]! ^ bb[i]!;
@@ -118,7 +122,22 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
   // 1. Poll up to MAX_FEEDS_PER_TICK due feeds with strict subrequest budgeting
   const dueFeeds = await getDueFeeds(env.DB, nowSec, config.maxFeedsPerTick);
   const budget = { remaining: INITIAL_SUBREQUEST_BUDGET };
-  const pollStatements: D1PreparedStatement[] = [];
+
+  const flushFeedStatements = async (stmts: D1PreparedStatement[], itemInsertCount = 0): Promise<void> => {
+    if (dryRun || stmts.length === 0) return;
+    try {
+      const results = await env.DB.batch(stmts);
+      if (itemInsertCount > 0) {
+        let inserted = 0;
+        for (let i = 0; i < Math.min(itemInsertCount, results.length); i++) {
+          inserted += results[i]?.meta?.changes ?? 0;
+        }
+        summary.itemsInserted += inserted;
+      }
+    } catch (err) {
+      console.error("Failed to persist feed poll batch:", truncateError(err));
+    }
+  };
 
   for (const feed of dueFeeds) {
     if (budget.remaining < MIN_SUBREQUESTS_TO_START_FEED) {
@@ -141,40 +160,41 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
 
     if (result.kind === "not_modified") {
       summary.feedsNotModified += 1;
-      pollStatements.push(
+      await flushFeedStatements([
         buildFeedNotModifiedStatement(env.DB, feed.id, {
           nowSec,
           nextPollAt: nowSec + getPollIntervalSeconds(feed.cadence_hours),
           etag: result.etag,
           lastModified: result.lastModified,
         }),
-      );
+      ]);
       continue;
     }
 
     if (result.kind === "gone") {
       summary.feedsGone += 1;
-      pollStatements.push(
+      console.warn(`Feed ${feed.id} returned 410 Gone and was disabled`);
+      await flushFeedStatements([
         buildFeedGoneStatement(env.DB, feed.id, {
           nowSec,
           error: truncateError(result.error),
         }),
-      );
+      ]);
       continue;
     }
 
     if (result.kind === "error") {
       summary.feedsErrored += 1;
       const nextErrors = feed.consecutive_errors + 1;
-      const backoff = calculateBackoffSeconds(nextErrors, result.retryAfter);
-      pollStatements.push(
+      const backoff = calculateBackoffSeconds(nextErrors, result.retryAfter, nowSec);
+      await flushFeedStatements([
         buildFeedErrorStatement(env.DB, feed.id, {
           nowSec,
           nextPollAt: nowSec + backoff,
           consecutiveErrors: nextErrors,
           error: truncateError(result.error),
         }),
-      );
+      ]);
       continue;
     }
 
@@ -205,35 +225,32 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
       }
 
       if (isInitialSeed) summary.feedsSeeded += 1;
-      summary.itemsInserted += itemRecords.length;
+      if (dryRun) {
+        summary.itemsInserted += itemRecords.length;
+      }
 
-      pollStatements.push(
-        ...buildFeedSuccessStatements(env.DB, feed.id, {
-          nowSec,
-          nextPollAt: nowSec + getPollIntervalSeconds(feed.cadence_hours),
-          etag: result.etag,
-          lastModified: result.lastModified,
-          seededAt: feed.seeded_at ?? nowSec,
-          items: itemRecords,
-        }),
-      );
+      const feedStmts = buildFeedSuccessStatements(env.DB, feed.id, {
+        nowSec,
+        nextPollAt: nowSec + getPollIntervalSeconds(feed.cadence_hours),
+        etag: result.etag,
+        lastModified: result.lastModified,
+        seededAt: feed.seeded_at ?? nowSec,
+        items: itemRecords,
+      });
+      await flushFeedStatements(feedStmts, itemRecords.length);
     } catch (err) {
       summary.feedsErrored += 1;
       const nextErrors = feed.consecutive_errors + 1;
-      const backoff = calculateBackoffSeconds(nextErrors);
-      pollStatements.push(
+      const backoff = calculateBackoffSeconds(nextErrors, null, nowSec);
+      await flushFeedStatements([
         buildFeedErrorStatement(env.DB, feed.id, {
           nowSec,
           nextPollAt: nowSec + backoff,
           consecutiveErrors: nextErrors,
           error: truncateError(err),
         }),
-      );
+      ]);
     }
-  }
-
-  if (!dryRun && pollStatements.length > 0) {
-    await env.DB.batch(pollStatements);
   }
 
   // 2. Check due cadence buckets (at localMinute === 0 outside quiet hours, or forced)
@@ -247,7 +264,7 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
   });
 
   for (const cadenceHours of dueBuckets) {
-    const slotKey = buildSlotKey(cadenceHours, nowSec, config.timezone);
+    const slotKey = buildSlotKey(cadenceHours, nowSec, config.timezone, Boolean(options.forceDigest));
     const { items, overflowCount } = await getUnsentItemsForBucket(
       env.DB,
       cadenceHours,
@@ -302,6 +319,15 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
 
     try {
       await mailer.sendDigest(digestMsg);
+    } catch (err) {
+      const msg = truncateError(err);
+      await markDigestFailed(env.DB, claim.digestId, msg);
+      summary.digestsFailed.push({ cadenceHours, slotKey, error: msg });
+      continue;
+    }
+
+    // Separate send from DB finalization so a transient D1 failure never wrongly marks a sent email as failed
+    try {
       await markDigestSent(
         env.DB,
         claim.digestId,
@@ -312,8 +338,12 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
       summary.digestsSent.push({ cadenceHours, slotKey, itemCount: items.length });
     } catch (err) {
       const msg = truncateError(err);
-      await markDigestFailed(env.DB, claim.digestId, msg);
-      summary.digestsFailed.push({ cadenceHours, slotKey, error: msg });
+      console.error(`Digest ${claim.digestId} sent but markDigestSent failed:`, msg);
+      summary.digestsFailed.push({
+        cadenceHours,
+        slotKey,
+        error: `Email sent but DB update failed: ${msg}`,
+      });
     }
   }
 
@@ -348,7 +378,7 @@ export async function handleFetch(request: Request, env: Env, options?: RunOptio
     const authHeader = request.headers.get("authorization") ?? "";
     const match = /^Bearer\s+(.+)$/i.exec(authHeader);
     const providedToken = match ? match[1]!.trim() : "";
-    if (!providedToken || !timingSafeEqual(providedToken, configuredToken)) {
+    if (!providedToken || !(await timingSafeTokenEqual(providedToken, configuredToken))) {
       return new Response("Unauthorized", { status: 401 });
     }
 

@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { normalizeFeedUrl } from "../src/sanitize.js";
@@ -17,7 +18,7 @@ export function hashString(input: string): number {
 
 function sqlString(value: string | null | undefined): string {
   if (value === null || value === undefined) return "NULL";
-  return `'${value.replace(/'/g, "''")}'`;
+  return `'${value.replace(/\u0000/g, "").replace(/'/g, "''")}'`;
 }
 
 export function validateConfig(config: FeedsConfigFile): void {
@@ -32,8 +33,8 @@ export function validateConfig(config: FeedsConfigFile): void {
   const seenUrls = new Set<string>();
 
   for (const feed of config.feeds) {
-    if (!feed.id || !feed.id.trim()) {
-      throw new Error(`Feed missing required 'id': ${JSON.stringify(feed)}`);
+    if (!feed.id || !feed.id.trim() || feed.id.includes("\u0000")) {
+      throw new Error(`Feed missing or invalid 'id': ${JSON.stringify(feed)}`);
     }
     if (seenIds.has(feed.id)) {
       throw new Error(`Duplicate feed id: '${feed.id}'`);
@@ -81,6 +82,12 @@ export function generateSyncSql(config: FeedsConfigFile, nowSec: number): string
         `VALUES (${sqlString(feed.id)}, ${sqlString(normalizedUrl)}, ${sqlString(feed.title)}, ` +
         `${sqlString(feed.category ?? null)}, ${feed.cadenceHours}, ${enabledInt}, ${initialNextPollAt}) ` +
         `ON CONFLICT(url) DO UPDATE SET ` +
+        `title = excluded.title, ` +
+        `category = excluded.category, ` +
+        `cadence_hours = excluded.cadence_hours, ` +
+        `enabled = excluded.enabled ` +
+        `ON CONFLICT(id) DO UPDATE SET ` +
+        `url = excluded.url, ` +
         `title = excluded.title, ` +
         `category = excluded.category, ` +
         `cadence_hours = excluded.cadence_hours, ` +
@@ -139,13 +146,15 @@ function runCli(argv: string[]): void {
 
   try {
     const targetFlag = isLocal ? "--local" : "--remote";
-    const wranglerArgs = ["wrangler", "d1", "execute", dbName, targetFlag, `--file=${tmpFile}`];
+    const req = createRequire(import.meta.url);
+    const wranglerBin = req.resolve("wrangler/bin/wrangler.js");
+    const wranglerArgs = [wranglerBin, "d1", "execute", dbName, targetFlag, `--file=${tmpFile}`];
     console.log(`Syncing ${config.feeds.length} feeds to D1 '${dbName}' (${targetFlag})...`);
 
-    const result =
-      process.platform === "win32"
-        ? spawnSync("npx.cmd", wranglerArgs, { stdio: "inherit", shell: true })
-        : spawnSync("npx", wranglerArgs, { stdio: "inherit" });
+    const result = spawnSync(process.execPath, wranglerArgs, {
+      stdio: "inherit",
+      shell: false,
+    });
 
     if (result.error) {
       throw result.error;
