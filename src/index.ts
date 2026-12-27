@@ -200,7 +200,9 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
 
     // result.kind === "ok"
     try {
-      const parsed = parseFeed(result.body, result.finalUrl, result.contentType, config.maxSummaryChars);
+      const parsed = parseFeed(result.body, result.finalUrl, result.contentType, config.maxSummaryChars, {
+        truncated: result.truncated,
+      });
       const isInitialSeed = feed.seeded_at === null;
       const itemRecords: ItemInsertRecord[] = [];
       const seenInBatch = new Set<string>();

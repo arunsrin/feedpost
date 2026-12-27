@@ -76,7 +76,7 @@ describe("fetchFeedWithBudget", () => {
     expect(result.kind).toBe("budget_exhausted");
   });
 
-  it("returns gone on HTTP 410 and errors on oversized body", async () => {
+  it("returns gone on HTTP 410 and truncates oversized bodies cleanly at maxBodyBytes", async () => {
     const goneFetch: typeof fetch = async () => new Response(null, { status: 410 });
     const gone = await fetchFeedWithBudget("https://example.com/dead", {
       maxBodyBytes: 10240,
@@ -87,15 +87,19 @@ describe("fetchFeedWithBudget", () => {
 
     const bigBody = "a".repeat(2048);
     const bigFetch: typeof fetch = async () =>
-      new Response(bigBody, { status: 200, headers: { "content-type": "text/plain" } });
+      new Response(bigBody, {
+        status: 200,
+        headers: { "content-type": "application/xml", "content-length": String(bigBody.length) },
+      });
     const oversized = await fetchFeedWithBudget("https://example.com/huge", {
       maxBodyBytes: 1024,
       budget: { remaining: 10 },
       fetchFn: bigFetch,
     });
-    expect(oversized.kind).toBe("error");
-    if (oversized.kind === "error") {
-      expect(oversized.error).toContain("1 KiB");
+    expect(oversized.kind).toBe("ok");
+    if (oversized.kind === "ok") {
+      expect(oversized.truncated).toBe(true);
+      expect(oversized.body.length).toBe(1024);
     }
   });
 

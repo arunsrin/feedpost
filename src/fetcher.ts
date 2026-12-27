@@ -18,6 +18,7 @@ export type FetchFeedResult =
       contentType: string;
       etag: string | null;
       lastModified: string | null;
+      truncated: boolean;
     }
   | {
       kind: "not_modified";
@@ -62,39 +63,42 @@ function decodeBytes(bytes: Uint8Array, contentType: string): string {
   }
 }
 
-async function readBodyWithCap(response: Response, maxBytes: number, contentType: string): Promise<string> {
-  const contentLengthHeader = response.headers.get("content-length");
-  if (contentLengthHeader) {
-    const contentLength = Number.parseInt(contentLengthHeader, 10);
-    if (Number.isFinite(contentLength) && contentLength > maxBytes) {
-      await response.body?.cancel().catch(() => {});
-      throw new Error(`Feed exceeds ${Math.round(maxBytes / 1024)} KiB limit`);
-    }
-  }
-
+async function readBodyWithCap(
+  response: Response,
+  maxBytes: number,
+  contentType: string,
+): Promise<{ body: string; truncated: boolean }> {
   if (!response.body) {
     const buf = new Uint8Array(await response.arrayBuffer());
-    if (buf.byteLength > maxBytes) {
-      throw new Error(`Feed exceeds ${Math.round(maxBytes / 1024)} KiB limit`);
-    }
-    return decodeBytes(buf, contentType);
+    const truncated = buf.byteLength > maxBytes;
+    const slice = truncated ? buf.subarray(0, maxBytes) : buf;
+    return { body: decodeBytes(slice, contentType), truncated };
   }
 
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
+  let truncated = false;
 
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (!value) continue;
-      total += value.byteLength;
-      if (total > maxBytes) {
+      if (!value || value.byteLength === 0) continue;
+
+      if (total + value.byteLength > maxBytes) {
+        const remaining = maxBytes - total;
+        if (remaining > 0) {
+          chunks.push(value.subarray(0, remaining));
+          total += remaining;
+        }
+        truncated = true;
         await reader.cancel().catch(() => {});
-        throw new Error(`Feed exceeds ${Math.round(maxBytes / 1024)} KiB limit`);
+        break;
       }
+
       chunks.push(value);
+      total += value.byteLength;
     }
   } finally {
     reader.releaseLock();
@@ -106,7 +110,7 @@ async function readBodyWithCap(response: Response, maxBytes: number, contentType
     combined.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return decodeBytes(combined, contentType);
+  return { body: decodeBytes(combined, contentType), truncated };
 }
 
 export async function fetchFeedWithBudget(
@@ -205,7 +209,7 @@ export async function fetchFeedWithBudget(
 
     try {
       const contentType = response.headers.get("content-type") ?? "";
-      const body = await readBodyWithCap(response, options.maxBodyBytes, contentType);
+      const { body, truncated } = await readBodyWithCap(response, options.maxBodyBytes, contentType);
       return {
         kind: "ok",
         finalUrl: currentUrl,
@@ -213,6 +217,7 @@ export async function fetchFeedWithBudget(
         contentType,
         etag: response.headers.get("etag"),
         lastModified: response.headers.get("last-modified"),
+        truncated,
       };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
