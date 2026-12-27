@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "feedpost",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "feedpost-db",
+      "database_id": "a2f9ac1e-f67b-4c9d-b4de-70421a7f2683",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "SEND_EMAIL"
+    }
+  ],
+  "vars": {
+    "DIGEST_TIMEZONE": "Asia/Kolkata",
+    "DIGEST_OFFSET_HOURS": "8",
+    "QUIET_HOURS_START": "0",
+    "QUIET_HOURS_END": "6",
+    "SENDER_NAME": "feedpost",
+    "MAX_FEEDS_PER_TICK": "10",
+    "MAX_BODY_BYTES": "524288",
+    "MAX_ITEMS_PER_DIGEST": "40",
+    "MAX_SUMMARY_CHARS": "320"
+  }
+}

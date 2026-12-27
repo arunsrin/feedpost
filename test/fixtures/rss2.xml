@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Example Tech &amp; Notes</title>
+    <link>https://example.com/</link>
+    <description>Sample RSS 2.0 feed</description>
+    <item>
+      <title><![CDATA[Hello <World> &amp; Friends]]></title>
+      <link>https://example.com/posts/hello-world?utm_source=rss&amp;fbclid=123#top</link>
+      <guid isPermaLink="false">post-1</guid>
+      <dc:creator>Arun</dc:creator>
+      <pubDate>Sun, 27 Dec 2026 02:30:00 GMT</pubDate>
+      <description><![CDATA[<p>This is a <strong>great</strong> post with &ldquo;smart quotes&rdquo; and <script>alert(1)</script> stripped.</p>]]></description>
+    </item>
+    <item>
+      <title>Relative Link Post</title>
+      <link>/posts/relative-one</link>
+      <pubDate>Sun, 27 Dec 2026 03:00:00 GMT</pubDate>
+      <content:encoded><![CDATA[<div>Content encoded fallback summary here.</div>]]></content:encoded>
+    </item>
+    <item>
+      <title>Dangerous Scheme</title>
+      <link>javascript:alert('xss')</link>
+      <guid>bad-1</guid>
+      <description>Should be skipped</description>
+    </item>
+  </channel>
+</rss>

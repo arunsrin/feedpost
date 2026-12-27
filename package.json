@@ -1,0 +1,29 @@
+{
+  "name": "feedpost",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal RSS/Atom/JSON Feed to batched email digest service on Cloudflare Workers Free tier",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "import-opml": "tsx scripts/import-opml.ts",
+    "sync": "tsx scripts/sync-feeds.ts",
+    "db:migrate:local": "wrangler d1 migrations apply feedpost-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply feedpost-db --remote"
+  },
+  "dependencies": {
+    "mimetext": "^3.0.27"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5",
+    "wrangler": "^4.0.0"
+  }
+}

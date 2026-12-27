@@ -1,0 +1,27 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "JSON Feed Sample",
+  "home_page_url": "https://json.example.com/",
+  "items": [
+    {
+      "id": "jf-1",
+      "url": "https://json.example.com/posts/one",
+      "title": "First JSON Item",
+      "summary": "Short summary for JSON item one.",
+      "date_published": "2026-12-27T01:00:00Z",
+      "authors": [{ "name": "Alice" }, { "name": "Bob" }]
+    },
+    {
+      "id": "jf-2",
+      "url": "/posts/two",
+      "title": "HTML Content Item",
+      "content_html": "<p>Paragraph with <b>HTML</b> content.</p>",
+      "date_modified": "2026-12-27T02:00:00Z"
+    },
+    {
+      "id": "jf-bad",
+      "url": "data:text/html,<h1>nope</h1>",
+      "title": "Should be ignored"
+    }
+  ]
+}
