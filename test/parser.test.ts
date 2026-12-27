@@ -144,4 +144,91 @@ describe("parseFeed", () => {
     expect(parsed.items[0]!.summary).toBe("Safe intro.");
     expect(parsed.items[0]!.summary).not.toContain("evil");
   });
+
+  it("parses complete items from prefix-truncated RSS/Atom XML and drops partial trailing item", () => {
+    const truncatedRss = `<?xml version="1.0"?><rss version="2.0"><channel><title>Big Substack</title>
+      <item><title>Newest One</title><link>https://big.example.com/1</link><description>Full essay 1</description></item>
+      <item><title>Second One</title><link>https://big.example.com/2</link><description>Full essay 2</description></item>
+      <item><title>Truncated Three</title><link>https://big.example.com/3</link><description>Cut off mid`;
+
+    const parsed = parseFeed(truncatedRss, "https://big.example.com/feed", "application/rss+xml", 320, {
+      truncated: true,
+    });
+    expect(parsed.title).toBe("Big Substack");
+    expect(parsed.items).toHaveLength(2);
+    expect(parsed.items[0]!.title).toBe("Newest One");
+    expect(parsed.items[1]!.title).toBe("Second One");
+
+    // Truncated with 0 complete items throws
+    const noCompleteItems = `<?xml version="1.0"?><rss version="2.0"><channel><title>Huge Single</title>
+      <item><title>Cut off</title><description>Still going`;
+    expect(() =>
+      parseFeed(noCompleteItems, "https://big.example.com/feed", "application/rss+xml", 320, {
+        truncated: true,
+      }),
+    ).toThrow(/no usable complete items/);
+
+    // Truncated Atom 1.0 parses complete entries and drops trailing partial entry
+    const truncatedAtom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Big Atom</title>
+      <entry><id>a1</id><title>Atom 1</title><link href="https://big.example.com/a1"/><summary>One</summary></entry>
+      <entry><id>a2</id><title>Atom 2</title><link href="https://big.example.com/a2"/><summary>Cut off`;
+    const atomParsed = parseFeed(truncatedAtom, "https://big.example.com/atom.xml", "application/atom+xml", 320, {
+      truncated: true,
+    });
+    expect(atomParsed.title).toBe("Big Atom");
+    expect(atomParsed.items).toHaveLength(1);
+    expect(atomParsed.items[0]!.title).toBe("Atom 1");
+
+    // Truncated Atom with 0 complete entries throws
+    expect(() =>
+      parseFeed(`<feed xmlns="http://www.w3.org/2005/Atom"><title>Empty</title><entry><title>Cut`, "https://big.example.com/atom.xml", "application/atom+xml", 320, {
+        truncated: true,
+      }),
+    ).toThrow(/no usable complete entries/);
+
+    // Truncated XML where complete items exist but all are filtered out throws fail-closed
+    const allFiltered = `<rss version="2.0"><channel><title>Bad Links</title>
+      <item><title>Bad</title><link>javascript:alert(1)</link></item>
+      <item><title>Cut off`;
+    expect(() =>
+      parseFeed(allFiltered, "https://big.example.com/feed", "application/rss+xml", 320, {
+        truncated: true,
+      }),
+    ).toThrow(/no usable complete items/);
+
+    // Truncated JSON throws
+    expect(() =>
+      parseFeed('{"version":"1.1","items":[{"id":"1"', "https://big.example.com/feed.json", "application/json", 320, {
+        truncated: true,
+      }),
+    ).toThrow(/JSON feed exceeds/);
+
+    // maxItems cap stops early on both RSS and JSON feeds
+    const manyItems = Array.from(
+      { length: 60 },
+      (_, i) => `<item><title>Item ${i}</title><link>https://many.example.com/${i}</link></item>`,
+    ).join("");
+    const capped = parseFeed(
+      `<rss version="2.0"><channel><title>Many</title>${manyItems}</channel></rss>`,
+      "https://many.example.com/rss",
+      "application/rss+xml",
+      320,
+      { maxItems: 50 },
+    );
+    expect(capped.items).toHaveLength(50);
+
+    const manyJson = JSON.stringify({
+      version: "https://jsonfeed.org/version/1.1",
+      title: "Many JSON",
+      items: Array.from({ length: 60 }, (_, i) => ({
+        id: String(i),
+        url: `https://many.example.com/${i}`,
+        title: `Item ${i}`,
+      })),
+    });
+    const cappedJson = parseFeed(manyJson, "https://many.example.com/feed.json", "application/feed+json", 320, {
+      maxItems: 50,
+    });
+    expect(cappedJson.items).toHaveLength(50);
+  });
 });

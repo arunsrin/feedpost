@@ -64,13 +64,13 @@ function parseStartTagHeader(rawInside: string): {
  * Properly handles self-closing tags (<summary/>), attributes containing '>',
  * and literal closing tags inside <![CDATA[...]]>.
  */
-function findElements(xml: string, targetName: string): XmlElement[] {
+function findElements(xml: string, targetName: string, maxResults = Infinity): XmlElement[] {
   const targetLower = targetName.toLowerCase();
   const results: XmlElement[] = [];
   const len = xml.length;
   let i = 0;
 
-  while (i < len) {
+  while (i < len && results.length < maxResults) {
     const lt = xml.indexOf("<", i);
     if (lt === -1) break;
 
@@ -117,6 +117,7 @@ function findElements(xml: string, targetName: string): XmlElement[] {
 
     // Scan forward for matching closing tag, tracking nested same-name tags
     let depth = 1;
+    let sawNested = false;
     let scan = tagEnd + 1;
     let closeStart = -1;
     let closeEnd = -1;
@@ -159,6 +160,7 @@ function findElements(xml: string, targetName: string): XmlElement[] {
         const nested = parseStartTagHeader(inside);
         if (nested && !nested.selfClosing && nested.name.toLowerCase() === targetLower) {
           depth += 1;
+          sawNested = true;
         }
       }
 
@@ -166,7 +168,8 @@ function findElements(xml: string, targetName: string): XmlElement[] {
     }
 
     if (closeStart === -1) {
-      // Unclosed tag: do not swallow subsequent sibling content
+      // If no nested same-name tag appeared before EOF, no later match can exist
+      if (!sawNested) break;
       i = tagEnd + 1;
       continue;
     }
@@ -184,7 +187,7 @@ function findElements(xml: string, targetName: string): XmlElement[] {
 }
 
 function getFirstElement(xml: string, tagName: string): XmlElement | null {
-  const els = findElements(xml, tagName);
+  const els = findElements(xml, tagName, 1);
   return els.length > 0 ? els[0]! : null;
 }
 
@@ -317,13 +320,15 @@ function parseRssFeed(
   feedUrl: string,
   maxSummaryChars: number,
   isRdf: boolean,
+  truncated: boolean,
+  maxItems: number,
 ): ParsedFeed {
   const channelEl = getFirstElement(xml, "channel");
   const channelInner = channelEl?.innerRaw ?? xml;
 
   // In RSS 1.0 (RDF), <item> elements are siblings of <channel> inside <rdf:RDF>.
   const itemContainer = isRdf ? xml : channelInner;
-  const itemElements = findElements(itemContainer, "item");
+  const itemElements = findElements(itemContainer, "item", maxItems);
 
   // Feed title comes from <channel>'s header (excluding nested <item>s in RSS 2.0)
   const channelHeader = isRdf
@@ -359,6 +364,10 @@ function parseRssFeed(
       parseDateSeconds(getTagPlainText(block, "dc:date"));
 
     items.push({ guid, url, title, author, summary, publishedAt });
+  }
+
+  if (truncated && items.length === 0) {
+    throw new Error("Feed exceeds size limit (no usable complete items in prefix)");
   }
 
   return { format: "rss", title: feedTitle, items };
@@ -416,11 +425,17 @@ function extractAtomLink(entryBlock: string, feedUrl: string): { url: string | n
   return { url: candidates[0]!.href, sawLinkTag };
 }
 
-function parseAtomFeed(xml: string, feedUrl: string, maxSummaryChars: number): ParsedFeed {
+function parseAtomFeed(
+  xml: string,
+  feedUrl: string,
+  maxSummaryChars: number,
+  truncated: boolean,
+  maxItems: number,
+): ParsedFeed {
   const feedEl = getFirstElement(xml, "feed");
   const root = feedEl?.innerRaw ?? xml;
 
-  const entryElements = findElements(root, "entry");
+  const entryElements = findElements(root, "entry", maxItems);
   const headerWithoutEntries = root.replace(/<entry\b[\s\S]*$/i, "");
   const feedTitle = getTagTitle(getFirstElement(headerWithoutEntries, "title"));
 
@@ -454,10 +469,14 @@ function parseAtomFeed(xml: string, feedUrl: string, maxSummaryChars: number): P
     items.push({ guid, url, title, author, summary, publishedAt });
   }
 
+  if (truncated && items.length === 0) {
+    throw new Error("Feed exceeds size limit (no usable complete entries in prefix)");
+  }
+
   return { format: "atom", title: feedTitle, items };
 }
 
-function parseJsonFeed(text: string, feedUrl: string, maxSummaryChars: number): ParsedFeed {
+function parseJsonFeed(text: string, feedUrl: string, maxSummaryChars: number, maxItems: number): ParsedFeed {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -478,6 +497,7 @@ function parseJsonFeed(text: string, feedUrl: string, maxSummaryChars: number): 
   const items: ParsedItem[] = [];
 
   for (const entry of obj.items) {
+    if (items.length >= maxItems) break;
     if (!entry || typeof entry !== "object") continue;
     const rawUrl =
       typeof entry.url === "string"
@@ -543,12 +563,22 @@ function parseJsonFeed(text: string, feedUrl: string, maxSummaryChars: number): 
   return { format: "json", title: feedTitle, items };
 }
 
+export interface ParseFeedOptions {
+  truncated?: boolean;
+  maxItems?: number;
+}
+
+const DEFAULT_MAX_ITEMS_PER_FEED = 50;
+
 export function parseFeed(
   body: string,
   feedUrl: string,
   contentType = "",
   maxSummaryChars = 320,
+  options: ParseFeedOptions = {},
 ): ParsedFeed {
+  const truncated = options.truncated ?? false;
+  const maxItems = Math.max(1, options.maxItems ?? DEFAULT_MAX_ITEMS_PER_FEED);
   const trimmed = body.trim();
   if (!trimmed) {
     throw new Error("Empty feed response");
@@ -556,7 +586,10 @@ export function parseFeed(
 
   const lowerCt = contentType.toLowerCase();
   if (lowerCt.includes("json") || trimmed.startsWith("{")) {
-    return parseJsonFeed(trimmed, feedUrl, maxSummaryChars);
+    if (truncated) {
+      throw new Error("JSON feed exceeds size limit");
+    }
+    return parseJsonFeed(trimmed, feedUrl, maxSummaryChars, maxItems);
   }
 
   // Reject HTML error/challenge pages disguised as 200 OK responses
@@ -569,24 +602,28 @@ export function parseFeed(
   }
 
   if (/^<rss[\s>]/i.test(afterProlog)) {
-    if (!/<\/rss\s*>/i.test(afterProlog) || (/<channel[\s>]/i.test(afterProlog) && !/<\/channel\s*>/i.test(afterProlog))) {
+    if (
+      !truncated &&
+      (!/<\/rss\s*>/i.test(afterProlog) ||
+        (/<channel[\s>]/i.test(afterProlog) && !/<\/channel\s*>/i.test(afterProlog)))
+    ) {
       throw new Error("Malformed RSS XML (unclosed root element)");
     }
-    return parseRssFeed(afterProlog, feedUrl, maxSummaryChars, false);
+    return parseRssFeed(afterProlog, feedUrl, maxSummaryChars, false, truncated, maxItems);
   }
 
   if (/^<rdf:RDF[\s>]/i.test(afterProlog)) {
-    if (!/<\/rdf:RDF\s*>/i.test(afterProlog)) {
+    if (!truncated && !/<\/rdf:RDF\s*>/i.test(afterProlog)) {
       throw new Error("Malformed RDF XML (unclosed root element)");
     }
-    return parseRssFeed(afterProlog, feedUrl, maxSummaryChars, true);
+    return parseRssFeed(afterProlog, feedUrl, maxSummaryChars, true, truncated, maxItems);
   }
 
   if (/^<feed[\s>]/i.test(afterProlog)) {
-    if (!/<\/feed\s*>/i.test(afterProlog)) {
+    if (!truncated && !/<\/feed\s*>/i.test(afterProlog)) {
       throw new Error("Malformed Atom XML (unclosed feed element)");
     }
-    return parseAtomFeed(afterProlog, feedUrl, maxSummaryChars);
+    return parseAtomFeed(afterProlog, feedUrl, maxSummaryChars, truncated, maxItems);
   }
 
   throw new Error("Unsupported or malformed feed format");

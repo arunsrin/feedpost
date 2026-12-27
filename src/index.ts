@@ -55,6 +55,7 @@ export interface RunSummary {
   dryRun: boolean;
   feedsPolled: number;
   feedsSeeded: number;
+  feedsTruncated: number;
   feedsNotModified: number;
   feedsErrored: number;
   feedsGone: number;
@@ -109,6 +110,7 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
     dryRun,
     feedsPolled: 0,
     feedsSeeded: 0,
+    feedsTruncated: 0,
     feedsNotModified: 0,
     feedsErrored: 0,
     feedsGone: 0,
@@ -200,7 +202,9 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
 
     // result.kind === "ok"
     try {
-      const parsed = parseFeed(result.body, result.finalUrl, result.contentType, config.maxSummaryChars);
+      const parsed = parseFeed(result.body, result.finalUrl, result.contentType, config.maxSummaryChars, {
+        truncated: result.truncated,
+      });
       const isInitialSeed = feed.seeded_at === null;
       const itemRecords: ItemInsertRecord[] = [];
       const seenInBatch = new Set<string>();
@@ -224,6 +228,10 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
         });
       }
 
+      if (result.truncated) {
+        summary.feedsTruncated += 1;
+        console.warn(`Feed ${feed.id} exceeded ${Math.round(config.maxBodyBytes / 1024)} KiB; parsed top prefix (${parsed.items.length} items)`);
+      }
       if (isInitialSeed) summary.feedsSeeded += 1;
       if (dryRun) {
         summary.itemsInserted += itemRecords.length;
