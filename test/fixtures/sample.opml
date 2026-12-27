@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>My Subscriptions</title>
+  </head>
+  <body>
+    <outline text="Tech" title="Tech">
+      <outline text="AI" title="AI">
+        <outline type="rss" text="Simon Willison" title="Simon Willison&#39;s Weblog" xmlUrl="https://simonwillison.net/atom/everything/?a=1&amp;b=2" />
+        <outline type="rss" text="Duplicate Simon" xmlUrl="https://SIMONWILLISON.NET/atom/everything/?a=1&amp;b=2#frag" />
+      </outline>
+      <outline type="rss" text="Bad Scheme" xmlUrl="javascript:alert(1)" />
+      <outline type="rss" text="Cloudflare Blog" xmlUrl="https://blog.cloudflare.com/rss/" />
+    </outline>
+    <outline text="Empty Folder" title="Empty Folder">
+    </outline>
+    <outline type="rss" text="Root Feed" xmlUrl="https://example.org/feed.xml" />
+  </body>
+</opml>

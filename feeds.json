@@ -1,0 +1,564 @@
+{
+  "timezone": "Asia/Kolkata",
+  "defaultCadenceHours": 6,
+  "quietHours": {
+    "start": 0,
+    "end": 6
+  },
+  "maxItemsPerDigest": 40,
+  "maxSummaryChars": 320,
+  "feeds": [
+    {
+      "id": "aldaily",
+      "url": "https://www.aldaily.com/feed/",
+      "title": "Arts & Letters Daily",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "3quarksdaily",
+      "url": "https://3quarksdaily.com/feed",
+      "title": "3 Quarks Daily",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "daemonology-hn-daily-index",
+      "url": "https://www.daemonology.net/hn-daily/index.rss",
+      "title": "Hacker News Daily",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "buttondown-clivethompson-rss",
+      "url": "https://buttondown.com/clivethompson/rss",
+      "title": "The Linkfest",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "tetw",
+      "url": "https://tetw.org/rss",
+      "title": "The Electric Typewriter",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "platformer",
+      "url": "https://www.platformer.news/rss/",
+      "title": "Platformer",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "wheresyoured",
+      "url": "https://www.wheresyoured.at/rss/",
+      "title": "Ed Zitron's Where's Your Ed At",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "bitsaboutmoney-archive-rss",
+      "url": "https://www.bitsaboutmoney.com/archive/rss/",
+      "title": "Bits about Money",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "rss-acm-technews-technews",
+      "url": "https://rss.acm.org/technews/TechNews.xml",
+      "title": "ACM TechNews",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "arstechnica",
+      "url": "https://arstechnica.com/feed/?t=3774eb8d1c221c36c2589aae18e132d0",
+      "title": "Ars Technica",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "techcrunch",
+      "url": "https://techcrunch.com/feed/",
+      "title": "TechCrunch",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "tildes-topics",
+      "url": "https://tildes.net/topics.atom",
+      "title": "Tildes Atom feed",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "blog-bytebytego",
+      "url": "https://blog.bytebytego.com/feed",
+      "title": "ByteByteGo Newsletter",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "queue-acm-rss-feeds-queuecontent",
+      "url": "https://queue.acm.org/rss/feeds/queuecontent.xml",
+      "title": "ACM Queue - All Queue Content",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "sreweekly",
+      "url": "https://sreweekly.com/feed/",
+      "title": "SRE WEEKLY",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "feeds-feedburner-oreilly-radar-atom",
+      "url": "https://feeds.feedburner.com/oreilly/radar/atom",
+      "title": "Radar",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "jasonpargin-substack",
+      "url": "https://jasonpargin.substack.com/feed",
+      "title": "Jason Pargin’s Newsletter",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "magazine-sebastianraschka",
+      "url": "https://magazine.sebastianraschka.com/feed",
+      "title": "Ahead of AI",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "bensbites",
+      "url": "https://www.bensbites.com/feed",
+      "title": "Ben's Bites",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "aifeed",
+      "url": "https://aifeed.dev/feed.xml",
+      "title": "aifeed.dev - AI & Tech Links Feed",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "thegradient",
+      "url": "https://thegradient.pub/rss/",
+      "title": "The Gradient",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "oneusefulthing",
+      "url": "https://www.oneusefulthing.org/feed",
+      "title": "One Useful Thing",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "openai-news-rss",
+      "url": "https://openai.com/news/rss.xml",
+      "title": "OpenAI News",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "theguardian-news-series-the-long-read-rss",
+      "url": "https://www.theguardian.com/news/series/the-long-read/rss",
+      "title": "The long read | The Guardian",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "aeon",
+      "url": "https://aeon.co/feed.rss",
+      "title": "Aeon | a world of ideas",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "psyche",
+      "url": "https://psyche.co/feed.rss",
+      "title": "Psyche | Know Your Self",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "noemamag",
+      "url": "https://www.noemamag.com/?feed=noemarss",
+      "title": "NOEMA",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "astralcodexten",
+      "url": "https://www.astralcodexten.com/feed",
+      "title": "Astral Codex Ten",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "afterbabel",
+      "url": "https://www.afterbabel.com/feed",
+      "title": "After Babel",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "asteriskmag",
+      "url": "https://asteriskmag.com/feed",
+      "title": "Asterisk",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "fivebooks",
+      "url": "https://fivebooks.com/feed/",
+      "title": "Five Books",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "lithub",
+      "url": "https://lithub.com/feed/",
+      "title": "Literary  Hub",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "atlasobscura-feeds-latest",
+      "url": "https://www.atlasobscura.com/feeds/latest",
+      "title": "Atlas Obscura - Latest Articles and Places",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "bigthink-feed-all",
+      "url": "https://bigthink.com/feed/all",
+      "title": "Big Think",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "boldreasoningwithpetersinger-substack",
+      "url": "https://boldreasoningwithpetersinger.substack.com/feed",
+      "title": "Bold Reasoning with Peter Singer",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "richarddawkins-substack",
+      "url": "https://richarddawkins.substack.com/feed",
+      "title": "The Poetry of Reality with Richard Dawkins",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "quantamagazine",
+      "url": "https://www.quantamagazine.org/feed/",
+      "title": "Quanta Magazine",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "sapiens",
+      "url": "https://www.sapiens.org/feed/",
+      "title": "SAPIENS",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "medium-feed-starts-with-a-bang",
+      "url": "https://medium.com/feed/starts-with-a-bang",
+      "title": "Starts With A Bang! - Medium",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "feeds-feedburner-colossal",
+      "url": "https://feeds.feedburner.com/colossal",
+      "title": "Colossal",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "publicdomainreview",
+      "url": "https://publicdomainreview.org/rss.xml",
+      "title": "The Public Domain Review",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "dailyartmagazine",
+      "url": "https://www.dailyartmagazine.com/feed/",
+      "title": "DailyArt Magazine",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "magazine-artstation",
+      "url": "https://magazine.artstation.com/feed/",
+      "title": "ArtStation Magazine",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "linesandcolors",
+      "url": "https://linesandcolors.com/feed/",
+      "title": "Lines and Colors",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "muddycolors",
+      "url": "https://muddycolors.com/feed/",
+      "title": "Muddy Colors",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "illustrationage",
+      "url": "https://illustrationage.com/feed/",
+      "title": "ILLUSTRATION AGE",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "illustrationart-blogspot-feeds-posts-default",
+      "url": "https://illustrationart.blogspot.com/feeds/posts/default",
+      "title": "ILLUSTRATION ART",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "artcontrarian-blogspot-feeds-posts-default",
+      "url": "https://artcontrarian.blogspot.com/feeds/posts/default",
+      "title": "Art Contrarian",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "feeds-feedburner-thisisnthappiness",
+      "url": "https://feeds.feedburner.com/thisisnthappiness",
+      "title": "this isn't happiness. — Main RSS",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "doodlersanonymous",
+      "url": "https://www.doodlersanonymous.com/feed/",
+      "title": "Doodlers Anonymous",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "this-is-cool-tumblr",
+      "url": "https://this-is-cool.tumblr.com/rss",
+      "title": "Sci-Fi Fantasy Horror",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "lazaruscorporation-co-feeds-blogs-artists-notebo",
+      "url": "https://www.lazaruscorporation.co.uk/feeds/blogs/artists-notebook/format/rss",
+      "title": "The Artist’s Notebook",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "amygoodchild-blog",
+      "url": "https://www.amygoodchild.com/blog?format=rss",
+      "title": "Blog - Amy Goodchild",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "purexbox-feeds-latest",
+      "url": "https://www.purexbox.com/feeds/latest",
+      "title": "Pure Xbox | Latest Updates",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "trueachievements-newsrss-aspx",
+      "url": "https://www.trueachievements.com/newsrss.aspx",
+      "title": "TrueAchievements News Feed",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "eurogamer-feed-reviews",
+      "url": "https://www.eurogamer.net/feed/reviews",
+      "title": "Eurogamer.net Reviews Feed",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "gamedeveloper",
+      "url": "https://www.gamedeveloper.com/rss.xml",
+      "title": "gamedeveloper",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "jasonschreier-substack",
+      "url": "https://jasonschreier.substack.com/feed",
+      "title": "Schrei Guy",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "critical-distance-archives-feed",
+      "url": "https://critical-distance.com/archives/feed",
+      "title": "Archives – Critical Distance",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "chess-rss-articles",
+      "url": "https://www.chess.com/rss/articles",
+      "title": "Chess.com Articles",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "theweekinchess-twic-rss-feed",
+      "url": "https://theweekinchess.com/twic-rss-feed",
+      "title": "The Week in Chess",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "en-chessbase-feed-20",
+      "url": "https://en.chessbase.com/feed/20",
+      "title": "Chess News",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "lichess-lichess-blog",
+      "url": "https://lichess.org/@/Lichess/blog.atom",
+      "title": "Lichess's Blog",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "forwardchess-blog-feed",
+      "url": "https://forwardchess.com/blog/feed/",
+      "title": "Forward Chess",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "explosm",
+      "url": "https://explosm.net/rss.xml",
+      "title": "Explosm.net",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "smbc-comics-comic-rss",
+      "url": "https://www.smbc-comics.com/comic/rss",
+      "title": "Saturday Morning Breakfast Cereal",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "experimental-history",
+      "url": "https://www.experimental-history.com/feed",
+      "title": "Experimental History",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "morewrong",
+      "url": "https://morewrong.lol/feed.xml",
+      "title": "MoreWrong",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    },
+    {
+      "id": "wordpress-blog-feed",
+      "url": "https://wordpress.com/blog/feed/",
+      "title": "WordPress.com Blog",
+      "cadenceHours": 6,
+      "category": "Subscriptions",
+      "enabled": true
+    }
+  ]
+}

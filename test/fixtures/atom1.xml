@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Simon&#39;s Atom Feed</title>
+  <link href="https://atom.example.com/" rel="alternate"/>
+  <entry>
+    <id>tag:atom.example.com,2026:entry-1</id>
+    <title type="html">Exploring &amp; Building with Workers</title>
+    <link rel="self" type="application/atom+xml" href="https://atom.example.com/api/1"/>
+    <link rel="alternate" type="text/html" href="/entries/1"/>
+    <author><name>Jane Doe</name></author>
+    <published>2026-12-27T04:00:00Z</published>
+    <summary type="html">&lt;p&gt;Atom &lt;em&gt;summary&lt;/em&gt; with entities &amp;mdash; clean!&lt;/p&gt;</summary>
+  </entry>
+  <entry>
+    <id>tag:atom.example.com,2026:entry-2</id>
+    <title>Fallback Content Entry</title>
+    <link href="https://atom.example.com/entries/2"/>
+    <updated>2026-12-27T05:00:00Z</updated>
+    <content type="text">Plain content text fallback.</content>
+  </entry>
+</feed>
