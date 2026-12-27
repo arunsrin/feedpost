@@ -166,7 +166,35 @@ describe("parseFeed", () => {
       parseFeed(noCompleteItems, "https://big.example.com/feed", "application/rss+xml", 320, {
         truncated: true,
       }),
-    ).toThrow(/no complete items/);
+    ).toThrow(/no usable complete items/);
+
+    // Truncated Atom 1.0 parses complete entries and drops trailing partial entry
+    const truncatedAtom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Big Atom</title>
+      <entry><id>a1</id><title>Atom 1</title><link href="https://big.example.com/a1"/><summary>One</summary></entry>
+      <entry><id>a2</id><title>Atom 2</title><link href="https://big.example.com/a2"/><summary>Cut off`;
+    const atomParsed = parseFeed(truncatedAtom, "https://big.example.com/atom.xml", "application/atom+xml", 320, {
+      truncated: true,
+    });
+    expect(atomParsed.title).toBe("Big Atom");
+    expect(atomParsed.items).toHaveLength(1);
+    expect(atomParsed.items[0]!.title).toBe("Atom 1");
+
+    // Truncated Atom with 0 complete entries throws
+    expect(() =>
+      parseFeed(`<feed xmlns="http://www.w3.org/2005/Atom"><title>Empty</title><entry><title>Cut`, "https://big.example.com/atom.xml", "application/atom+xml", 320, {
+        truncated: true,
+      }),
+    ).toThrow(/no usable complete entries/);
+
+    // Truncated XML where complete items exist but all are filtered out throws fail-closed
+    const allFiltered = `<rss version="2.0"><channel><title>Bad Links</title>
+      <item><title>Bad</title><link>javascript:alert(1)</link></item>
+      <item><title>Cut off`;
+    expect(() =>
+      parseFeed(allFiltered, "https://big.example.com/feed", "application/rss+xml", 320, {
+        truncated: true,
+      }),
+    ).toThrow(/no usable complete items/);
 
     // Truncated JSON throws
     expect(() =>
@@ -175,7 +203,7 @@ describe("parseFeed", () => {
       }),
     ).toThrow(/JSON feed exceeds/);
 
-    // maxItems cap stops early (e.g. OpenAI 843-item feed)
+    // maxItems cap stops early on both RSS and JSON feeds
     const manyItems = Array.from(
       { length: 60 },
       (_, i) => `<item><title>Item ${i}</title><link>https://many.example.com/${i}</link></item>`,
@@ -188,5 +216,19 @@ describe("parseFeed", () => {
       { maxItems: 50 },
     );
     expect(capped.items).toHaveLength(50);
+
+    const manyJson = JSON.stringify({
+      version: "https://jsonfeed.org/version/1.1",
+      title: "Many JSON",
+      items: Array.from({ length: 60 }, (_, i) => ({
+        id: String(i),
+        url: `https://many.example.com/${i}`,
+        title: `Item ${i}`,
+      })),
+    });
+    const cappedJson = parseFeed(manyJson, "https://many.example.com/feed.json", "application/feed+json", 320, {
+      maxItems: 50,
+    });
+    expect(cappedJson.items).toHaveLength(50);
   });
 });

@@ -117,6 +117,7 @@ function findElements(xml: string, targetName: string, maxResults = Infinity): X
 
     // Scan forward for matching closing tag, tracking nested same-name tags
     let depth = 1;
+    let sawNested = false;
     let scan = tagEnd + 1;
     let closeStart = -1;
     let closeEnd = -1;
@@ -159,6 +160,7 @@ function findElements(xml: string, targetName: string, maxResults = Infinity): X
         const nested = parseStartTagHeader(inside);
         if (nested && !nested.selfClosing && nested.name.toLowerCase() === targetLower) {
           depth += 1;
+          sawNested = true;
         }
       }
 
@@ -166,7 +168,8 @@ function findElements(xml: string, targetName: string, maxResults = Infinity): X
     }
 
     if (closeStart === -1) {
-      // Unclosed tag: do not swallow subsequent sibling content
+      // If no nested same-name tag appeared before EOF, no later match can exist
+      if (!sawNested) break;
       i = tagEnd + 1;
       continue;
     }
@@ -184,7 +187,7 @@ function findElements(xml: string, targetName: string, maxResults = Infinity): X
 }
 
 function getFirstElement(xml: string, tagName: string): XmlElement | null {
-  const els = findElements(xml, tagName);
+  const els = findElements(xml, tagName, 1);
   return els.length > 0 ? els[0]! : null;
 }
 
@@ -364,7 +367,7 @@ function parseRssFeed(
   }
 
   if (truncated && items.length === 0) {
-    throw new Error("Feed exceeds size limit (no complete items in prefix)");
+    throw new Error("Feed exceeds size limit (no usable complete items in prefix)");
   }
 
   return { format: "rss", title: feedTitle, items };
@@ -467,13 +470,13 @@ function parseAtomFeed(
   }
 
   if (truncated && items.length === 0) {
-    throw new Error("Feed exceeds size limit (no complete entries in prefix)");
+    throw new Error("Feed exceeds size limit (no usable complete entries in prefix)");
   }
 
   return { format: "atom", title: feedTitle, items };
 }
 
-function parseJsonFeed(text: string, feedUrl: string, maxSummaryChars: number): ParsedFeed {
+function parseJsonFeed(text: string, feedUrl: string, maxSummaryChars: number, maxItems: number): ParsedFeed {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -494,6 +497,7 @@ function parseJsonFeed(text: string, feedUrl: string, maxSummaryChars: number): 
   const items: ParsedItem[] = [];
 
   for (const entry of obj.items) {
+    if (items.length >= maxItems) break;
     if (!entry || typeof entry !== "object") continue;
     const rawUrl =
       typeof entry.url === "string"
@@ -585,8 +589,7 @@ export function parseFeed(
     if (truncated) {
       throw new Error("JSON feed exceeds size limit");
     }
-    const parsed = parseJsonFeed(trimmed, feedUrl, maxSummaryChars);
-    return { ...parsed, items: parsed.items.slice(0, maxItems) };
+    return parseJsonFeed(trimmed, feedUrl, maxSummaryChars, maxItems);
   }
 
   // Reject HTML error/challenge pages disguised as 200 OK responses

@@ -89,7 +89,8 @@ async function readBodyWithCap(
       if (total + value.byteLength > maxBytes) {
         const remaining = maxBytes - total;
         if (remaining > 0) {
-          chunks.push(value.subarray(0, remaining));
+          // slice() copies only the needed prefix so an oversized backing buffer can be GC'd immediately
+          chunks.push(value.slice(0, remaining));
           total += remaining;
         }
         truncated = true;
@@ -104,6 +105,9 @@ async function readBodyWithCap(
     reader.releaseLock();
   }
 
+  if (chunks.length === 1) {
+    return { body: decodeBytes(chunks[0]!, contentType), truncated };
+  }
   const combined = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {

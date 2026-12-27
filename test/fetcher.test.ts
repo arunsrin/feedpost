@@ -101,6 +101,61 @@ describe("fetchFeedWithBudget", () => {
       expect(oversized.truncated).toBe(true);
       expect(oversized.body.length).toBe(1024);
     }
+
+    // Exact boundary (maxBodyBytes) is NOT truncated; maxBodyBytes + 1 IS truncated
+    const exactBody = "b".repeat(1024);
+    const exactRes = await fetchFeedWithBudget("https://example.com/exact", {
+      maxBodyBytes: 1024,
+      budget: { remaining: 10 },
+      fetchFn: async () => new Response(exactBody, { status: 200 }),
+    });
+    expect(exactRes.kind).toBe("ok");
+    if (exactRes.kind === "ok") {
+      expect(exactRes.truncated).toBe(false);
+      expect(exactRes.body.length).toBe(1024);
+    }
+
+    // Multi-chunk ReadableStream cancels immediately after reaching maxBodyBytes
+    let cancelled = false;
+    let pulls = 0;
+    const chunkedStream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls += 1;
+        controller.enqueue(new Uint8Array(600).fill(0x61)); // 'a' x 600
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const streamRes = await fetchFeedWithBudget("https://example.com/stream", {
+      maxBodyBytes: 1024,
+      budget: { remaining: 10 },
+      fetchFn: async () => new Response(chunkedStream, { status: 200 }),
+    });
+    expect(streamRes.kind).toBe("ok");
+    expect(cancelled).toBe(true);
+    expect(pulls).toBeLessThanOrEqual(3);
+    if (streamRes.kind === "ok") {
+      expect(streamRes.truncated).toBe(true);
+      expect(streamRes.body.length).toBe(1024);
+    }
+
+    // UTF-8 multi-byte character split at maxBodyBytes does not throw
+    const prefix = new TextEncoder().encode("a".repeat(1023));
+    const emDash = new TextEncoder().encode("—"); // 3 bytes: E2 80 94
+    const splitBuf = new Uint8Array(prefix.length + emDash.length);
+    splitBuf.set(prefix, 0);
+    splitBuf.set(emDash, prefix.length);
+    const splitRes = await fetchFeedWithBudget("https://example.com/utf8-split", {
+      maxBodyBytes: 1024,
+      budget: { remaining: 10 },
+      fetchFn: async () => new Response(splitBuf, { status: 200 }),
+    });
+    expect(splitRes.kind).toBe("ok");
+    if (splitRes.kind === "ok") {
+      expect(splitRes.truncated).toBe(true);
+      expect(splitRes.body.startsWith("a".repeat(1023))).toBe(true);
+    }
   });
 
   it("strips conditional headers on cross-origin redirects and caps redirect loops", async () => {
