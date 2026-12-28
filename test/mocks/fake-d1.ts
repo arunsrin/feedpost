@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 type SqlValue = string | number | bigint | Uint8Array | null;
@@ -79,9 +79,14 @@ export class FakeD1Database {
     this.sqlite = new DatabaseSync(":memory:");
     this.sqlite.exec("PRAGMA foreign_keys = ON;");
     if (applyInitMigration) {
-      const migrationPath = path.resolve(process.cwd(), "migrations/0001_init.sql");
-      const sql = readFileSync(migrationPath, "utf8");
-      this.sqlite.exec(sql);
+      const migrationsDir = path.resolve(process.cwd(), "migrations");
+      const files = readdirSync(migrationsDir)
+        .filter((f) => f.endsWith(".sql"))
+        .sort();
+      for (const file of files) {
+        const sql = readFileSync(path.join(migrationsDir, file), "utf8");
+        this.sqlite.exec(sql);
+      }
     }
   }
 

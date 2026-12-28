@@ -15,7 +15,7 @@ export async function getDueFeeds(
 ): Promise<FeedRow[]> {
   const result = await db
     .prepare(
-      `SELECT id, url, title, category, cadence_hours, enabled, etag, last_modified,
+      `SELECT id, url, title, category, cadence_hours, digest_group, enabled, etag, last_modified,
               seeded_at, last_polled_at, next_poll_at, consecutive_errors, last_error,
               error_notified_at
        FROM feeds
@@ -168,19 +168,46 @@ export function buildFeedGoneStatement(
     .bind(params.nowSec, params.error, feedId);
 }
 
+export async function getActiveDigestGroupsForBucket(
+  db: D1Database,
+  cadenceHours: CadenceHours,
+): Promise<string[]> {
+  const result = await db
+    .prepare(
+      `SELECT DISTINCT digest_group FROM (
+         SELECT f.digest_group
+         FROM items i
+         INNER JOIN feeds f ON f.id = i.feed_id
+         WHERE i.sent_at IS NULL AND f.cadence_hours = ?
+         UNION
+         SELECT f.digest_group
+         FROM feeds f
+         WHERE f.enabled = 1
+           AND f.cadence_hours = ?
+           AND f.consecutive_errors >= 5
+           AND f.error_notified_at IS NULL
+       )
+       ORDER BY CASE WHEN digest_group = 'main' THEN 0 ELSE 1 END, digest_group ASC`,
+    )
+    .bind(cadenceHours, cadenceHours)
+    .all<{ digest_group: string }>();
+  return (result.results ?? []).map((r) => r.digest_group || "main");
+}
+
 export async function getUnsentItemsForBucket(
   db: D1Database,
   cadenceHours: CadenceHours,
   maxItems: number,
+  digestGroup = "main",
 ): Promise<{ items: UnsentItemRow[]; overflowCount: number }> {
   const countRow = await db
     .prepare(
       `SELECT COUNT(*) AS cnt
        FROM items i
        INNER JOIN feeds f ON f.id = i.feed_id
-       WHERE i.sent_at IS NULL AND f.cadence_hours = ?`,
+       WHERE i.sent_at IS NULL AND f.cadence_hours = ? AND f.digest_group = ?`,
     )
-    .bind(cadenceHours)
+    .bind(cadenceHours, digestGroup)
     .first<{ cnt: number }>();
 
   const totalCount = countRow?.cnt ?? 0;
@@ -194,11 +221,11 @@ export async function getUnsentItemsForBucket(
               i.url, i.title, i.author, i.summary, i.published_at, i.fetched_at
        FROM items i
        INNER JOIN feeds f ON f.id = i.feed_id
-       WHERE i.sent_at IS NULL AND f.cadence_hours = ?
+       WHERE i.sent_at IS NULL AND f.cadence_hours = ? AND f.digest_group = ?
        ORDER BY COALESCE(i.published_at, i.fetched_at) ASC, i.fetched_at ASC
        LIMIT ?`,
     )
-    .bind(cadenceHours, maxItems)
+    .bind(cadenceHours, digestGroup, maxItems)
     .all<UnsentItemRow>();
 
   const items = rows.results ?? [];
@@ -209,6 +236,7 @@ export async function getUnsentItemsForBucket(
 export async function getNewFeedErrorsForBucket(
   db: D1Database,
   cadenceHours: CadenceHours,
+  digestGroup = "main",
 ): Promise<FeedErrorRow[]> {
   const result = await db
     .prepare(
@@ -216,11 +244,12 @@ export async function getNewFeedErrorsForBucket(
        FROM feeds
        WHERE enabled = 1
          AND cadence_hours = ?
+         AND digest_group = ?
          AND consecutive_errors >= 5
          AND error_notified_at IS NULL
        ORDER BY title ASC`,
     )
-    .bind(cadenceHours)
+    .bind(cadenceHours, digestGroup)
     .all<FeedErrorRow>();
   return result.results ?? [];
 }
@@ -229,17 +258,19 @@ export async function claimDigestSlot(
   db: D1Database,
   params: {
     cadenceHours: CadenceHours;
+    digestGroup?: string;
     slotKey: string;
     itemCount: number;
     subject: string;
     nowSec: number;
   },
 ): Promise<{ digestId: number } | null> {
+  const digestGroup = params.digestGroup?.trim() || "main";
   const existing = await db
     .prepare(
-      `SELECT id, status FROM digests WHERE cadence_hours = ? AND slot_key = ?`,
+      `SELECT id, status FROM digests WHERE cadence_hours = ? AND digest_group = ? AND slot_key = ?`,
     )
-    .bind(params.cadenceHours, params.slotKey)
+    .bind(params.cadenceHours, digestGroup, params.slotKey)
     .first<{ id: number; status: string }>();
 
   if (existing) {
@@ -266,10 +297,10 @@ export async function claimDigestSlot(
   const inserted = await db
     .prepare(
       `INSERT OR IGNORE INTO digests
-       (cadence_hours, slot_key, item_count, subject, status, created_at)
-       VALUES (?, ?, ?, ?, 'pending', ?)`,
+       (cadence_hours, digest_group, slot_key, item_count, subject, status, created_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', ?)`,
     )
-    .bind(params.cadenceHours, params.slotKey, params.itemCount, params.subject, params.nowSec)
+    .bind(params.cadenceHours, digestGroup, params.slotKey, params.itemCount, params.subject, params.nowSec)
     .run();
 
   if ((inserted.meta?.changes ?? 0) === 0) {
@@ -277,8 +308,8 @@ export async function claimDigestSlot(
   }
 
   const row = await db
-    .prepare(`SELECT id FROM digests WHERE cadence_hours = ? AND slot_key = ?`)
-    .bind(params.cadenceHours, params.slotKey)
+    .prepare(`SELECT id FROM digests WHERE cadence_hours = ? AND digest_group = ? AND slot_key = ?`)
+    .bind(params.cadenceHours, digestGroup, params.slotKey)
     .first<{ id: number }>();
 
   return row ? { digestId: row.id } : null;

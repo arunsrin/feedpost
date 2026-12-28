@@ -101,6 +101,28 @@ describe("digest builder & MIME assembly", () => {
     expect(msg.subject).toBe("[feedpost · 4h] 1 new item — Cloudflare Blog");
   });
 
+  it("labels non-main digest groups distinctly in subject, heading, List-Id, and Message-ID", () => {
+    const msg = buildDigestMessage({
+      cadenceHours: 6,
+      digestGroup: "extra",
+      slotKey: "6h:2026-12-27T14:00+05:30",
+      items: [sampleItems[1]!],
+      overflowCount: 0,
+      feedErrors: [],
+      timezone: "Asia/Kolkata",
+      senderName: "feedpost",
+      senderAddress: "digest@digest.example.com",
+      recipientAddress: "reader@example.com",
+      nowSec,
+    });
+
+    expect(msg.subject).toBe("[feedpost · extra · 6h] 1 new item — Cloudflare Blog");
+    expect(msg.listId).toBe("<extra-6h.feedpost.local>");
+    expect(msg.messageId).toContain("<extra-");
+    expect(msg.text).toContain("feedpost · extra · 6h digest");
+    expect(msg.html).toContain("feedpost &middot; extra &middot; 6h digest");
+  });
+
   it("emits RFC 5322 quoted-printable UTF-8 MIME with all lines <= 998 bytes on a 40-item digest", () => {
     const fortyItems: UnsentItemRow[] = Array.from({ length: 40 }, (_, i) => ({
       id: `item-${i}`,

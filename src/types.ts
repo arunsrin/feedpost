@@ -10,6 +10,7 @@ export interface FeedConfig {
   url: string;
   title: string;
   cadenceHours: CadenceHours;
+  digestGroup?: string;
   category?: string;
   enabled: boolean;
 }
@@ -85,6 +86,7 @@ export interface FeedRow {
   title: string;
   category: string | null;
   cadence_hours: CadenceHours;
+  digest_group: string;
   enabled: number;
   etag: string | null;
   last_modified: string | null;
