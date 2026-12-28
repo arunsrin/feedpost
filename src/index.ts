@@ -324,10 +324,11 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
         continue;
       }
 
+      const groupSlotKey = digestGroup === "main" ? slotKey : `${digestGroup}:${slotKey}`;
       const claim = await claimDigestSlot(env.DB, {
         cadenceHours,
         digestGroup,
-        slotKey,
+        slotKey: groupSlotKey,
         itemCount: items.length,
         subject: digestMsg.subject,
         nowSec,
