@@ -123,6 +123,43 @@ describe("digest builder & MIME assembly", () => {
     expect(msg.html).toContain("feedpost &middot; extra &middot; 6h digest");
   });
 
+  it("formats multi-part pagination labels and distinct Message-IDs", () => {
+    const p1 = buildDigestMessage({
+      cadenceHours: 6,
+      digestGroup: "extra",
+      slotKey: "6h:2026-12-28T14:00+05:30",
+      part: { index: 1, total: 2 },
+      items: [sampleItems[1]!],
+      overflowCount: 0,
+      feedErrors: [],
+      timezone: "Asia/Kolkata",
+      senderName: "feedpost",
+      senderAddress: "digest@digest.example.com",
+      recipientAddress: "reader@example.com",
+      nowSec,
+    });
+    const p2 = buildDigestMessage({
+      cadenceHours: 6,
+      digestGroup: "extra",
+      slotKey: "6h:2026-12-28T14:00+05:30",
+      part: { index: 2, total: 2 },
+      items: [sampleItems[1]!],
+      overflowCount: 0,
+      feedErrors: [],
+      timezone: "Asia/Kolkata",
+      senderName: "feedpost",
+      senderAddress: "digest@digest.example.com",
+      recipientAddress: "reader@example.com",
+      nowSec,
+    });
+
+    expect(p1.subject).toBe("[feedpost · extra · 6h] [1/2] 1 new item — Cloudflare Blog");
+    expect(p2.subject).toBe("[feedpost · extra · 6h] [2/2] 1 new item — Cloudflare Blog");
+    expect(p1.messageId).not.toBe(p2.messageId);
+    expect(p1.text).toContain("[1/2]");
+    expect(p2.html).toContain("[2/2]");
+  });
+
   it("emits RFC 5322 quoted-printable UTF-8 MIME with all lines <= 998 bytes on a 40-item digest", () => {
     const fortyItems: UnsentItemRow[] = Array.from({ length: 40 }, (_, i) => ({
       id: `item-${i}`,

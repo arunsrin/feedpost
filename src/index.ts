@@ -281,16 +281,18 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
       continue;
     }
 
+    const MAX_PARTS_PER_SLOT = 5;
+
     for (const digestGroup of activeGroups) {
-      const { items, overflowCount } = await getUnsentItemsForBucket(
+      const { items: allItems, overflowCount: remainingAfterCap } = await getUnsentItemsForBucket(
         env.DB,
         cadenceHours,
-        config.maxItemsPerDigest,
+        config.maxItemsPerDigest * MAX_PARTS_PER_SLOT,
         digestGroup,
       );
-      const feedErrors = await getNewFeedErrorsForBucket(env.DB, cadenceHours, digestGroup);
+      const allFeedErrors = await getNewFeedErrorsForBucket(env.DB, cadenceHours, digestGroup);
 
-      if (items.length === 0 && feedErrors.length === 0) {
+      if (allItems.length === 0 && allFeedErrors.length === 0) {
         summary.digestsSkipped.push({ cadenceHours, digestGroup, slotKey, reason: "empty" });
         continue;
       }
@@ -305,68 +307,97 @@ export async function runScheduledTick(env: Env, options: RunOptions = {}): Prom
         continue;
       }
 
-      const digestMsg = buildDigestMessage({
-        cadenceHours,
-        digestGroup,
-        slotKey,
-        items,
-        overflowCount,
-        feedErrors,
-        timezone: config.timezone,
-        senderName: config.senderName,
-        senderAddress: config.senderAddress,
-        recipientAddress: config.recipientAddress,
-        nowSec,
-      });
-
-      if (dryRun) {
-        summary.digestsSkipped.push({ cadenceHours, digestGroup, slotKey, reason: "dry_run" });
-        continue;
+      // Split into immediate paginated parts ([1/N], [2/N], ...) so backlogs never snowball
+      const itemChunks: typeof allItems[] = [];
+      for (let i = 0; i < allItems.length; i += config.maxItemsPerDigest) {
+        itemChunks.push(allItems.slice(i, i + config.maxItemsPerDigest));
+      }
+      if (itemChunks.length === 0) {
+        // Error-only digest (0 items, >= 1 newly errored feed)
+        itemChunks.push([]);
       }
 
+      const totalParts = itemChunks.length;
       const groupSlotKey = digestGroup === "main" ? slotKey : `${digestGroup}:${slotKey}`;
-      const claim = await claimDigestSlot(env.DB, {
-        cadenceHours,
-        digestGroup,
-        slotKey: groupSlotKey,
-        itemCount: items.length,
-        subject: digestMsg.subject,
-        nowSec,
-      });
 
-      if (!claim) {
-        summary.digestsSkipped.push({ cadenceHours, digestGroup, slotKey, reason: "already_processed" });
-        continue;
-      }
+      for (let partIdx = 0; partIdx < totalParts; partIdx++) {
+        const partNumber = partIdx + 1;
+        const partItems = itemChunks[partIdx]!;
+        const isFirst = partIdx === 0;
+        const isLast = partIdx === totalParts - 1;
+        const partFeedErrors = isFirst ? allFeedErrors : [];
+        const partOverflow = isLast ? remainingAfterCap : 0;
+        const part = totalParts > 1 ? { index: partNumber, total: totalParts } : undefined;
+        const partSlotKey = partNumber === 1 ? groupSlotKey : `${groupSlotKey}:part-${partNumber}`;
 
-      try {
-        await mailer.sendDigest(digestMsg);
-      } catch (err) {
-        const msg = truncateError(err);
-        await markDigestFailed(env.DB, claim.digestId, msg);
-        summary.digestsFailed.push({ cadenceHours, digestGroup, slotKey, error: msg });
-        continue;
-      }
-
-      // Separate send from DB finalization so a transient D1 failure never wrongly marks a sent email as failed
-      try {
-        await markDigestSent(
-          env.DB,
-          claim.digestId,
-          items.map((item) => item.id),
-          feedErrors.map((err) => err.id),
-          nowSec,
-        );
-        summary.digestsSent.push({ cadenceHours, digestGroup, slotKey, itemCount: items.length });
-      } catch (err) {
-        const msg = truncateError(err);
-        console.error(`Digest ${claim.digestId} sent but markDigestSent failed:`, msg);
-        summary.digestsFailed.push({
+        const digestMsg = buildDigestMessage({
           cadenceHours,
           digestGroup,
           slotKey,
-          error: `Email sent but DB update failed: ${msg}`,
+          part,
+          items: partItems,
+          overflowCount: partOverflow,
+          feedErrors: partFeedErrors,
+          timezone: config.timezone,
+          senderName: config.senderName,
+          senderAddress: config.senderAddress,
+          recipientAddress: config.recipientAddress,
+          nowSec,
         });
+
+        if (dryRun) {
+          summary.digestsSkipped.push({ cadenceHours, digestGroup, slotKey: partSlotKey, reason: "dry_run" });
+          continue;
+        }
+
+        const claim = await claimDigestSlot(env.DB, {
+          cadenceHours,
+          digestGroup,
+          slotKey: partSlotKey,
+          itemCount: partItems.length,
+          subject: digestMsg.subject,
+          nowSec,
+        });
+
+        if (!claim) {
+          summary.digestsSkipped.push({ cadenceHours, digestGroup, slotKey: partSlotKey, reason: "already_processed" });
+          if (partNumber === 1) {
+            break;
+          }
+          continue;
+        }
+
+        try {
+          await mailer.sendDigest(digestMsg);
+        } catch (err) {
+          const msg = truncateError(err);
+          await markDigestFailed(env.DB, claim.digestId, msg);
+          summary.digestsFailed.push({ cadenceHours, digestGroup, slotKey: partSlotKey, error: msg });
+          // Stop emitting further parts in this run if sending failed; remaining items stay queued
+          break;
+        }
+
+        // Separate send from DB finalization so a transient D1 failure never wrongly marks a sent email as failed
+        try {
+          await markDigestSent(
+            env.DB,
+            claim.digestId,
+            partItems.map((item) => item.id),
+            partFeedErrors.map((err) => err.id),
+            nowSec,
+          );
+          summary.digestsSent.push({ cadenceHours, digestGroup, slotKey: partSlotKey, itemCount: partItems.length });
+        } catch (err) {
+          const msg = truncateError(err);
+          console.error(`Digest ${claim.digestId} sent but markDigestSent failed:`, msg);
+          summary.digestsFailed.push({
+            cadenceHours,
+            digestGroup,
+            slotKey: partSlotKey,
+            error: `Email sent but DB update failed: ${msg}`,
+          });
+          break;
+        }
       }
     }
   }

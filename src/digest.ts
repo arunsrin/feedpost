@@ -8,10 +8,16 @@ import type {
   UnsentItemRow,
 } from "./types.js";
 
+export interface DigestPartInfo {
+  index: number; // 1-indexed
+  total: number;
+}
+
 export interface BuildDigestInput {
   cadenceHours: CadenceHours;
   digestGroup?: string;
   slotKey: string;
+  part?: DigestPartInfo;
   items: UnsentItemRow[];
   overflowCount: number;
   feedErrors: FeedErrorRow[];
@@ -78,9 +84,11 @@ export function buildDigestSubject(
   timezone: string,
   nowSec: number,
   digestGroup = "main",
+  part?: DigestPartInfo,
 ): string {
   const groupTag = digestGroup && digestGroup !== "main" ? ` · ${stripHeaderCrlf(digestGroup)}` : "";
-  const prefix = `[feedpost${groupTag} · ${cadenceHours}h]`;
+  const partTag = part && part.total > 1 ? ` [${part.index}/${part.total}]` : "";
+  const prefix = `[feedpost${groupTag} · ${cadenceHours}h]${partTag}`;
   const dateLabel = formatLocalDate(nowSec, timezone);
 
   if (items.length === 0 && feedErrors.length > 0) {
@@ -149,7 +157,8 @@ function renderPlainText(input: BuildDigestInput, groups: CategoryGroup[]): stri
   const dateLabel = formatLocalDate(input.nowSec, input.timezone);
   const digestGroup = input.digestGroup?.trim() || "main";
   const groupLabel = digestGroup !== "main" ? ` · ${digestGroup}` : "";
-  lines.push(`feedpost${groupLabel} · ${input.cadenceHours}h digest — ${dateLabel}`);
+  const partLabel = input.part && input.part.total > 1 ? ` [${input.part.index}/${input.part.total}]` : "";
+  lines.push(`feedpost${groupLabel} · ${input.cadenceHours}h digest${partLabel} — ${dateLabel}`);
   lines.push("=".repeat(Math.min(60, lines[0]!.length)));
   lines.push("");
 
@@ -218,7 +227,8 @@ function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
   const dateLabel = escapeHtml(formatLocalDate(input.nowSec, input.timezone));
   const digestGroup = input.digestGroup?.trim() || "main";
   const groupHtml = digestGroup !== "main" ? ` &middot; ${escapeHtml(digestGroup)}` : "";
-  const heading = `feedpost${groupHtml} &middot; ${input.cadenceHours}h digest`;
+  const partHtml = input.part && input.part.total > 1 ? ` [${input.part.index}/${input.part.total}]` : "";
+  const heading = `feedpost${groupHtml} &middot; ${input.cadenceHours}h digest${partHtml}`;
 
   const sectionsHtml: string[] = [];
 
@@ -344,6 +354,7 @@ export function buildDigestMessage(input: BuildDigestInput): DigestMessage {
     input.timezone,
     input.nowSec,
     digestGroup,
+    input.part,
   );
   const fromName = stripHeaderCrlf(input.senderName) || "feedpost";
   const safeGroup = digestGroup.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "main";
@@ -352,11 +363,12 @@ export function buildDigestMessage(input: BuildDigestInput): DigestMessage {
       ? `<${safeGroup}-${input.cadenceHours}h.feedpost.local>`
       : `<bucket-${input.cadenceHours}h.feedpost.local>`;
   const safeSlot = input.slotKey.replace(/[^a-zA-Z0-9._-]/g, "-");
+  const partSuffix = input.part && input.part.total > 1 ? `-p${input.part.index}` : "";
   const senderDomain = input.senderAddress.split("@")[1] || "feedpost.local";
   const messageId =
     digestGroup !== "main"
-      ? `<${safeGroup}-${safeSlot}.${input.nowSec}@${senderDomain}>`
-      : `<${safeSlot}.${input.nowSec}@${senderDomain}>`;
+      ? `<${safeGroup}-${safeSlot}${partSuffix}.${input.nowSec}@${senderDomain}>`
+      : `<${safeSlot}${partSuffix}.${input.nowSec}@${senderDomain}>`;
 
   return {
     fromName,
