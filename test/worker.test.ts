@@ -359,4 +359,47 @@ describe("end-to-end worker scheduled() & fetch()", () => {
     expect(run2.digestsSent).toHaveLength(0);
     expect(mailer.sent).toHaveLength(2);
   });
+
+  it("sends paginated [1/3], [2/3], [3/3] emails in the same slot when items exceed MAX_ITEMS_PER_DIGEST", async () => {
+    const slotSec = istToUnix("2026-12-28T14:00:00");
+    fakeDb.sqlite
+      .prepare(
+        `INSERT INTO feeds (id, url, title, category, cadence_hours, digest_group, enabled, seeded_at, next_poll_at, consecutive_errors, last_error)
+         VALUES ('big', 'https://big.example.com/rss', 'Big Extra Feed', 'Longform', 6, 'extra', 1, ?, ?, 5, 'HTTP 502')`,
+      )
+      .run(slotSec - 3600, slotSec + 9999);
+
+    const ins = fakeDb.sqlite.prepare(
+      `INSERT INTO items (id, feed_id, url, title, fetched_at, sent_at)
+       VALUES (?, 'big', ?, ?, ?, NULL)`,
+    );
+    for (let i = 0; i < 95; i++) {
+      ins.run(`p-${i}`, `https://big.example.com/${i}`, `Item ${i}`, slotSec - 1000 + i);
+    }
+
+    const res = await runScheduledTick(env, { nowSec: slotSec, mailer });
+    expect(res.digestsSent).toHaveLength(3);
+    expect(res.digestsSent.map((d) => d.itemCount)).toEqual([40, 40, 15]);
+    expect(mailer.sent).toHaveLength(3);
+
+    expect(mailer.sent[0]!.subject).toContain("[feedpost · extra · 6h] [1/3] 40 new items");
+    expect(mailer.sent[1]!.subject).toContain("[feedpost · extra · 6h] [2/3] 40 new items");
+    expect(mailer.sent[2]!.subject).toContain("[feedpost · extra · 6h] [3/3] 15 new items");
+
+    // Feed error section appears only on part [1/3]
+    expect(mailer.sent[0]!.text).toContain("Feed Errors");
+    expect(mailer.sent[1]!.text).not.toContain("Feed Errors");
+    expect(mailer.sent[2]!.text).not.toContain("Feed Errors");
+
+    // All 95 items marked sent (zero growing backlog)
+    const unsentRow = fakeDb.sqlite.prepare(`SELECT COUNT(*) AS cnt FROM items WHERE sent_at IS NULL`).get() as {
+      cnt: number;
+    };
+    expect(unsentRow.cnt).toBe(0);
+
+    // Re-running same slot sends 0 duplicates
+    const dup = await runScheduledTick(env, { nowSec: slotSec, mailer });
+    expect(dup.digestsSent).toHaveLength(0);
+    expect(mailer.sent).toHaveLength(3);
+  });
 });
