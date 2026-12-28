@@ -59,16 +59,19 @@ describe("digest builder & MIME assembly", () => {
     expect(msg.fromName).not.toMatch(/[\r\n]/);
     expect(msg.listId).toBe("<bucket-6h.feedpost.local>");
 
-    // HTML safety
+    // HTML safety & category headers/overview
     expect(msg.html).not.toContain("<script>");
     expect(msg.html).toContain("&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;");
     expect(msg.html).not.toContain("javascript:alert(1)");
+    expect(msg.html).toContain("border-left:4px solid #0284c7");
+    expect(msg.html).toContain("<strong>tech/ai</strong> (1)");
     expect(msg.html).toContain("+ 5 more items queued for the next digest");
     expect(msg.html).toContain("Feed Errors");
     expect(msg.html).toContain("Broken Feed");
 
     // Plain text fallback
-    expect(msg.text).toContain("[TECH/AI]");
+    expect(msg.text).toContain("tech (1) · tech/ai (1)");
+    expect(msg.text).toContain("[TECH/AI] (1 item)");
     expect(msg.text).toContain("+ 5 more items queued for the next digest");
     expect(msg.text).toContain("Broken Feed (5 consecutive errors)");
 

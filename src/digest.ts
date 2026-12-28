@@ -30,6 +30,7 @@ interface FeedGroup {
 
 interface CategoryGroup {
   category: string;
+  itemCount: number;
   feeds: FeedGroup[];
 }
 
@@ -62,10 +63,11 @@ function groupItems(items: UnsentItemRow[]): CategoryGroup[] {
     return a.localeCompare(b);
   });
 
-  return sortedCategories.map(([category, feedsMap]) => ({
-    category,
-    feeds: [...feedsMap.values()].sort((a, b) => a.feedTitle.localeCompare(b.feedTitle)),
-  }));
+  return sortedCategories.map(([category, feedsMap]) => {
+    const feeds = [...feedsMap.values()].sort((a, b) => a.feedTitle.localeCompare(b.feedTitle));
+    const itemCount = feeds.reduce((sum, f) => sum + f.items.length, 0);
+    return { category, itemCount, feeds };
+  });
 }
 
 export function buildDigestSubject(
@@ -146,9 +148,18 @@ function renderPlainText(input: BuildDigestInput, groups: CategoryGroup[]): stri
   lines.push("=".repeat(Math.min(60, lines[0]!.length)));
   lines.push("");
 
+  const namedGroups = groups.filter((g) => g.category);
+  if (namedGroups.length > 0) {
+    lines.push(namedGroups.map((g) => `${g.category} (${g.itemCount})`).join(" · "));
+    lines.push("");
+  }
+
   for (const catGroup of groups) {
     if (catGroup.category) {
-      lines.push(`[${catGroup.category.toUpperCase()}]`);
+      const noun = catGroup.itemCount === 1 ? "item" : "items";
+      const header = `[${catGroup.category.toUpperCase()}] (${catGroup.itemCount} ${noun})`;
+      lines.push(header);
+      lines.push("-".repeat(Math.min(60, header.length)));
       lines.push("");
     }
     for (const feedGroup of catGroup.feeds) {
@@ -201,10 +212,27 @@ function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
 
   const sectionsHtml: string[] = [];
 
+  const namedGroups = groups.filter((g) => g.category);
+  const overviewHtml =
+    namedGroups.length > 0
+      ? `<div style="margin:0 0 18px 0;padding:8px 12px;border-radius:6px;background:rgba(2,132,199,0.08);font-size:12px;line-height:1.5;">` +
+        namedGroups
+          .map(
+            (g) =>
+              `<span style="white-space:nowrap;"><strong>${escapeHtml(g.category)}</strong> (${g.itemCount})</span>`,
+          )
+          .join(` &nbsp;&middot;&nbsp; `) +
+        `</div>`
+      : "";
+
   for (const catGroup of groups) {
     if (catGroup.category) {
+      const noun = catGroup.itemCount === 1 ? "item" : "items";
       sectionsHtml.push(
-        `<div style="margin:20px 0 8px 0;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.65;">${escapeHtml(catGroup.category)}</div>`,
+        `<div style="margin:24px 0 10px 0;padding:7px 12px;border-left:4px solid #0284c7;background:rgba(2,132,199,0.08);border-radius:0 6px 6px 0;">` +
+          `<span style="font-size:13px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">${escapeHtml(catGroup.category)}</span>` +
+          `<span style="font-size:12px;opacity:0.7;"> &middot; ${catGroup.itemCount} ${noun}</span>` +
+          `</div>`,
       );
     }
 
@@ -281,6 +309,7 @@ function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
     `<div style="font-size:18px;font-weight:700;">${heading}</div>`,
     `<div style="margin-top:2px;font-size:12.5px;opacity:0.7;">${dateLabel} &middot; ${input.items.length} ${input.items.length === 1 ? "item" : "items"}</div>`,
     `</header>`,
+    ...(overviewHtml ? [overviewHtml] : []),
     ...sectionsHtml,
     ...(overflowHtml ? [overflowHtml] : []),
     ...(errorsHtml ? [errorsHtml] : []),
