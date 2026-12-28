@@ -311,4 +311,52 @@ describe("end-to-end worker scheduled() & fetch()", () => {
       .all() as Array<{ id: string }>;
     expect(remaining.map((r) => r.id)).toEqual(["old-unsent"]);
   });
+
+  it("sends separate emails for 'main' and 'extra' digest groups on the same 6h slot", async () => {
+    const slotSec = istToUnix("2026-12-28T14:00:00");
+    fakeDb.sqlite
+      .prepare(
+        `INSERT INTO feeds (id, url, title, category, cadence_hours, digest_group, enabled, seeded_at, next_poll_at)
+         VALUES ('m1', 'https://main.example.com/rss', 'Main Feed', 'Tech', 6, 'main', 1, ?, ?)`,
+      )
+      .run(slotSec - 3600, slotSec + 9999);
+    fakeDb.sqlite
+      .prepare(
+        `INSERT INTO feeds (id, url, title, category, cadence_hours, digest_group, enabled, seeded_at, next_poll_at)
+         VALUES ('e1', 'https://extra.example.com/rss', 'Extra Feed', 'Longform', 6, 'extra', 1, ?, ?)`,
+      )
+      .run(slotSec - 3600, slotSec + 9999);
+
+    fakeDb.sqlite
+      .prepare(
+        `INSERT INTO items (id, feed_id, url, title, fetched_at, sent_at)
+         VALUES ('mi1', 'm1', 'https://main.example.com/1', 'Important Post', ?, NULL)`,
+      )
+      .run(slotSec - 60);
+    fakeDb.sqlite
+      .prepare(
+        `INSERT INTO items (id, feed_id, url, title, fetched_at, sent_at)
+         VALUES ('ei1', 'e1', 'https://extra.example.com/1', 'Leisure Essay', ?, NULL)`,
+      )
+      .run(slotSec - 60);
+
+    const run1 = await runScheduledTick(env, { nowSec: slotSec, mailer });
+    expect(run1.digestsSent).toHaveLength(2);
+    expect(mailer.sent).toHaveLength(2);
+
+    expect(mailer.sent[0]!.subject).toBe("[feedpost · 6h] 1 new item — Main Feed");
+    expect(mailer.sent[0]!.listId).toBe("<bucket-6h.feedpost.local>");
+    expect(mailer.sent[0]!.text).toContain("Important Post");
+    expect(mailer.sent[0]!.text).not.toContain("Leisure Essay");
+
+    expect(mailer.sent[1]!.subject).toBe("[feedpost · extra · 6h] 1 new item — Extra Feed");
+    expect(mailer.sent[1]!.listId).toBe("<extra-6h.feedpost.local>");
+    expect(mailer.sent[1]!.text).toContain("Leisure Essay");
+    expect(mailer.sent[1]!.text).not.toContain("Important Post");
+
+    // Re-running the same slot produces 0 duplicate emails for either group
+    const run2 = await runScheduledTick(env, { nowSec: slotSec, mailer });
+    expect(run2.digestsSent).toHaveLength(0);
+    expect(mailer.sent).toHaveLength(2);
+  });
 });

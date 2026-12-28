@@ -61,6 +61,11 @@ export function validateConfig(config: FeedsConfigFile): void {
     if (typeof feed.enabled !== "boolean") {
       throw new Error(`Invalid enabled flag for '${feed.id}': expected boolean`);
     }
+    if (feed.digestGroup !== undefined) {
+      if (typeof feed.digestGroup !== "string" || !feed.digestGroup.trim() || feed.digestGroup.includes("\u0000")) {
+        throw new Error(`Invalid digestGroup for '${feed.id}': ${String(feed.digestGroup)}`);
+      }
+    }
   }
 }
 
@@ -76,21 +81,24 @@ export function generateSyncSql(config: FeedsConfigFile, nowSec: number): string
     const staggerSeconds = hashString(feed.id) % 3600;
     const initialNextPollAt = nowSec + staggerSeconds;
     const enabledInt = feed.enabled ? 1 : 0;
+    const digestGroup = feed.digestGroup?.trim() || "main";
 
     lines.push(
-      `INSERT INTO feeds (id, url, title, category, cadence_hours, enabled, next_poll_at) ` +
+      `INSERT INTO feeds (id, url, title, category, cadence_hours, digest_group, enabled, next_poll_at) ` +
         `VALUES (${sqlString(feed.id)}, ${sqlString(normalizedUrl)}, ${sqlString(feed.title)}, ` +
-        `${sqlString(feed.category ?? null)}, ${feed.cadenceHours}, ${enabledInt}, ${initialNextPollAt}) ` +
+        `${sqlString(feed.category ?? null)}, ${feed.cadenceHours}, ${sqlString(digestGroup)}, ${enabledInt}, ${initialNextPollAt}) ` +
         `ON CONFLICT(url) DO UPDATE SET ` +
         `title = excluded.title, ` +
         `category = excluded.category, ` +
         `cadence_hours = excluded.cadence_hours, ` +
+        `digest_group = excluded.digest_group, ` +
         `enabled = excluded.enabled ` +
         `ON CONFLICT(id) DO UPDATE SET ` +
         `url = excluded.url, ` +
         `title = excluded.title, ` +
         `category = excluded.category, ` +
         `cadence_hours = excluded.cadence_hours, ` +
+        `digest_group = excluded.digest_group, ` +
         `enabled = excluded.enabled;`,
     );
   }

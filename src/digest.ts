@@ -10,6 +10,7 @@ import type {
 
 export interface BuildDigestInput {
   cadenceHours: CadenceHours;
+  digestGroup?: string;
   slotKey: string;
   items: UnsentItemRow[];
   overflowCount: number;
@@ -76,8 +77,10 @@ export function buildDigestSubject(
   feedErrors: FeedErrorRow[],
   timezone: string,
   nowSec: number,
+  digestGroup = "main",
 ): string {
-  const prefix = `[feedpost · ${cadenceHours}h]`;
+  const groupTag = digestGroup && digestGroup !== "main" ? ` · ${stripHeaderCrlf(digestGroup)}` : "";
+  const prefix = `[feedpost${groupTag} · ${cadenceHours}h]`;
   const dateLabel = formatLocalDate(nowSec, timezone);
 
   if (items.length === 0 && feedErrors.length > 0) {
@@ -144,7 +147,9 @@ export function encodeQuotedPrintable(input: string): string {
 function renderPlainText(input: BuildDigestInput, groups: CategoryGroup[]): string {
   const lines: string[] = [];
   const dateLabel = formatLocalDate(input.nowSec, input.timezone);
-  lines.push(`feedpost · ${input.cadenceHours}h digest — ${dateLabel}`);
+  const digestGroup = input.digestGroup?.trim() || "main";
+  const groupLabel = digestGroup !== "main" ? ` · ${digestGroup}` : "";
+  lines.push(`feedpost${groupLabel} · ${input.cadenceHours}h digest — ${dateLabel}`);
   lines.push("=".repeat(Math.min(60, lines[0]!.length)));
   lines.push("");
 
@@ -202,13 +207,18 @@ function renderPlainText(input: BuildDigestInput, groups: CategoryGroup[]): stri
     lines.push("");
   }
 
-  lines.push(`Bucket: ${input.cadenceHours}h · Slot: ${input.slotKey}`);
+  const footerMeta = digestGroup !== "main"
+    ? `Group: ${digestGroup} · Bucket: ${input.cadenceHours}h · Slot: ${input.slotKey}`
+    : `Bucket: ${input.cadenceHours}h · Slot: ${input.slotKey}`;
+  lines.push(footerMeta);
   return lines.join("\n").trimEnd() + "\n";
 }
 
 function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
   const dateLabel = escapeHtml(formatLocalDate(input.nowSec, input.timezone));
-  const heading = `feedpost &middot; ${input.cadenceHours}h digest`;
+  const digestGroup = input.digestGroup?.trim() || "main";
+  const groupHtml = digestGroup !== "main" ? ` &middot; ${escapeHtml(digestGroup)}` : "";
+  const heading = `feedpost${groupHtml} &middot; ${input.cadenceHours}h digest`;
 
   const sectionsHtml: string[] = [];
 
@@ -314,7 +324,9 @@ function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
     ...(overflowHtml ? [overflowHtml] : []),
     ...(errorsHtml ? [errorsHtml] : []),
     `<footer style="margin:24px 0 0 0;padding-top:10px;border-top:1px solid rgba(128,128,128,0.2);font-size:11.5px;opacity:0.6;">`,
-    `Bucket: ${input.cadenceHours}h &middot; Slot: ${escapeHtml(input.slotKey)}`,
+    digestGroup !== "main"
+      ? `Group: ${escapeHtml(digestGroup)} &middot; Bucket: ${input.cadenceHours}h &middot; Slot: ${escapeHtml(input.slotKey)}`
+      : `Bucket: ${input.cadenceHours}h &middot; Slot: ${escapeHtml(input.slotKey)}`,
     `</footer>`,
     `</div>`,
     `</body>`,
@@ -323,6 +335,7 @@ function renderHtml(input: BuildDigestInput, groups: CategoryGroup[]): string {
 }
 
 export function buildDigestMessage(input: BuildDigestInput): DigestMessage {
+  const digestGroup = input.digestGroup?.trim() || "main";
   const groups = groupItems(input.items);
   const subject = buildDigestSubject(
     input.cadenceHours,
@@ -330,12 +343,20 @@ export function buildDigestMessage(input: BuildDigestInput): DigestMessage {
     input.feedErrors,
     input.timezone,
     input.nowSec,
+    digestGroup,
   );
   const fromName = stripHeaderCrlf(input.senderName) || "feedpost";
-  const listId = `<bucket-${input.cadenceHours}h.feedpost.local>`;
+  const safeGroup = digestGroup.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "main";
+  const listId =
+    digestGroup !== "main"
+      ? `<${safeGroup}-${input.cadenceHours}h.feedpost.local>`
+      : `<bucket-${input.cadenceHours}h.feedpost.local>`;
   const safeSlot = input.slotKey.replace(/[^a-zA-Z0-9._-]/g, "-");
   const senderDomain = input.senderAddress.split("@")[1] || "feedpost.local";
-  const messageId = `<${safeSlot}.${input.nowSec}@${senderDomain}>`;
+  const messageId =
+    digestGroup !== "main"
+      ? `<${safeGroup}-${safeSlot}.${input.nowSec}@${senderDomain}>`
+      : `<${safeSlot}.${input.nowSec}@${senderDomain}>`;
 
   return {
     fromName,

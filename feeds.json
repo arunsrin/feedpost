@@ -14,7 +14,8 @@
       "title": "Arts & Letters Daily",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "3quarksdaily",
@@ -22,7 +23,8 @@
       "title": "3 Quarks Daily",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "daemonology-hn-daily-index",
@@ -30,7 +32,8 @@
       "title": "Hacker News Daily",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "buttondown-clivethompson-rss",
@@ -38,7 +41,8 @@
       "title": "The Linkfest",
       "cadenceHours": 6,
       "category": "Offbeat & Comics",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "platformer",
@@ -46,7 +50,8 @@
       "title": "Platformer",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "wheresyoured",
@@ -54,7 +59,8 @@
       "title": "Ed Zitron's Where's Your Ed At",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "bitsaboutmoney-archive-rss",
@@ -62,7 +68,8 @@
       "title": "Bits about Money",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "rss-acm-technews-technews",
@@ -70,7 +77,8 @@
       "title": "ACM TechNews",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "arstechnica",
@@ -78,7 +86,8 @@
       "title": "Ars Technica",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "techcrunch",
@@ -86,7 +95,8 @@
       "title": "TechCrunch",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "blog-bytebytego",
@@ -94,7 +104,8 @@
       "title": "ByteByteGo Newsletter",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "sreweekly",
@@ -102,7 +113,8 @@
       "title": "SRE WEEKLY",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "feeds-feedburner-oreilly-radar-atom",
@@ -110,7 +122,8 @@
       "title": "Radar",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "jasonpargin-substack",
@@ -118,7 +131,8 @@
       "title": "Jason Pargin’s Newsletter",
       "cadenceHours": 6,
       "category": "Offbeat & Comics",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "magazine-sebastianraschka",
@@ -126,7 +140,8 @@
       "title": "Ahead of AI",
       "cadenceHours": 6,
       "category": "AI",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "bensbites",
@@ -134,7 +149,8 @@
       "title": "Ben's Bites",
       "cadenceHours": 6,
       "category": "AI",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "aifeed",
@@ -142,7 +158,8 @@
       "title": "aifeed.dev - AI & Tech Links Feed",
       "cadenceHours": 6,
       "category": "AI",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "thegradient",
@@ -150,7 +167,8 @@
       "title": "The Gradient",
       "cadenceHours": 6,
       "category": "AI",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "oneusefulthing",
@@ -158,7 +176,8 @@
       "title": "One Useful Thing",
       "cadenceHours": 6,
       "category": "AI",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "openai-news-rss",
@@ -166,7 +185,8 @@
       "title": "OpenAI News",
       "cadenceHours": 6,
       "category": "AI",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "theguardian-news-series-the-long-read-rss",
@@ -174,7 +194,8 @@
       "title": "The long read | The Guardian",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "aeon",
@@ -182,7 +203,8 @@
       "title": "Aeon | a world of ideas",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "psyche",
@@ -190,7 +212,8 @@
       "title": "Psyche | Know Your Self",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "noemamag",
@@ -198,7 +221,8 @@
       "title": "NOEMA",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "astralcodexten",
@@ -206,7 +230,8 @@
       "title": "Astral Codex Ten",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "afterbabel",
@@ -214,7 +239,8 @@
       "title": "After Babel",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "asteriskmag",
@@ -222,7 +248,8 @@
       "title": "Asterisk",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "fivebooks",
@@ -230,7 +257,8 @@
       "title": "Five Books",
       "cadenceHours": 6,
       "category": "Literature & Books",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "lithub",
@@ -238,7 +266,8 @@
       "title": "Literary  Hub",
       "cadenceHours": 6,
       "category": "Literature & Books",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "atlasobscura-feeds-latest",
@@ -246,7 +275,8 @@
       "title": "Atlas Obscura - Latest Articles and Places",
       "cadenceHours": 6,
       "category": "Offbeat & Comics",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "bigthink-feed-all",
@@ -254,7 +284,8 @@
       "title": "Big Think",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "boldreasoningwithpetersinger-substack",
@@ -262,7 +293,8 @@
       "title": "Bold Reasoning with Peter Singer",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "richarddawkins-substack",
@@ -270,7 +302,8 @@
       "title": "The Poetry of Reality with Richard Dawkins",
       "cadenceHours": 6,
       "category": "Science",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "quantamagazine",
@@ -278,7 +311,8 @@
       "title": "Quanta Magazine",
       "cadenceHours": 6,
       "category": "Science",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "sapiens",
@@ -286,7 +320,8 @@
       "title": "SAPIENS",
       "cadenceHours": 6,
       "category": "Science",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "medium-feed-starts-with-a-bang",
@@ -294,7 +329,8 @@
       "title": "Starts With A Bang! - Medium",
       "cadenceHours": 6,
       "category": "Science",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "feeds-feedburner-colossal",
@@ -302,7 +338,8 @@
       "title": "Colossal",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "publicdomainreview",
@@ -310,7 +347,8 @@
       "title": "The Public Domain Review",
       "cadenceHours": 6,
       "category": "Literature & Books",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "dailyartmagazine",
@@ -318,7 +356,8 @@
       "title": "DailyArt Magazine",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "linesandcolors",
@@ -326,7 +365,8 @@
       "title": "Lines and Colors",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "muddycolors",
@@ -334,7 +374,8 @@
       "title": "Muddy Colors",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "illustrationage",
@@ -342,7 +383,8 @@
       "title": "ILLUSTRATION AGE",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "illustrationart-blogspot-feeds-posts-default",
@@ -350,7 +392,8 @@
       "title": "ILLUSTRATION ART",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "artcontrarian-blogspot-feeds-posts-default",
@@ -358,7 +401,8 @@
       "title": "Art Contrarian",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "feeds-feedburner-thisisnthappiness",
@@ -366,7 +410,8 @@
       "title": "this isn't happiness. — Main RSS",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "doodlersanonymous",
@@ -374,7 +419,8 @@
       "title": "Doodlers Anonymous",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "this-is-cool-tumblr",
@@ -382,7 +428,8 @@
       "title": "Sci-Fi Fantasy Horror",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "lazaruscorporation-co-feeds-blogs-artists-notebo",
@@ -390,7 +437,8 @@
       "title": "The Artist’s Notebook",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "amygoodchild-blog",
@@ -398,7 +446,8 @@
       "title": "Blog - Amy Goodchild",
       "cadenceHours": 6,
       "category": "Art & Illustration",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "trueachievements-newsrss-aspx",
@@ -406,7 +455,8 @@
       "title": "TrueAchievements News Feed",
       "cadenceHours": 6,
       "category": "Gaming",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "eurogamer-feed-reviews",
@@ -414,7 +464,8 @@
       "title": "Eurogamer.net Reviews Feed",
       "cadenceHours": 6,
       "category": "Gaming",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "gamedeveloper",
@@ -422,7 +473,8 @@
       "title": "gamedeveloper",
       "cadenceHours": 6,
       "category": "Gaming",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "jasonschreier-substack",
@@ -430,7 +482,8 @@
       "title": "Schrei Guy",
       "cadenceHours": 6,
       "category": "Gaming",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "critical-distance-archives-feed",
@@ -438,7 +491,8 @@
       "title": "Archives – Critical Distance",
       "cadenceHours": 6,
       "category": "Gaming",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "chess-rss-articles",
@@ -446,7 +500,8 @@
       "title": "Chess.com Articles",
       "cadenceHours": 6,
       "category": "Chess",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "theweekinchess-twic-rss-feed",
@@ -454,7 +509,8 @@
       "title": "The Week in Chess",
       "cadenceHours": 6,
       "category": "Chess",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "en-chessbase-feed-20",
@@ -462,7 +518,8 @@
       "title": "Chess News",
       "cadenceHours": 6,
       "category": "Chess",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "lichess-lichess-blog",
@@ -470,7 +527,8 @@
       "title": "Lichess's Blog",
       "cadenceHours": 6,
       "category": "Chess",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "forwardchess-blog-feed",
@@ -478,7 +536,8 @@
       "title": "Forward Chess",
       "cadenceHours": 6,
       "category": "Chess",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "explosm",
@@ -486,7 +545,8 @@
       "title": "Explosm.net",
       "cadenceHours": 6,
       "category": "Offbeat & Comics",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "smbc-comics-comic-rss",
@@ -494,7 +554,8 @@
       "title": "Saturday Morning Breakfast Cereal",
       "cadenceHours": 6,
       "category": "Offbeat & Comics",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "experimental-history",
@@ -502,7 +563,8 @@
       "title": "Experimental History",
       "cadenceHours": 6,
       "category": "Longform & Ideas",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "morewrong",
@@ -510,7 +572,8 @@
       "title": "MoreWrong",
       "cadenceHours": 6,
       "category": "Offbeat & Comics",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "wordpress-blog-feed",
@@ -518,7 +581,8 @@
       "title": "WordPress.com Blog",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
-      "enabled": true
+      "enabled": true,
+      "digestGroup": "main"
     },
     {
       "id": "arunsrin",
@@ -526,6 +590,466 @@
       "title": "arunsrin",
       "cadenceHours": 6,
       "category": "Tech & Engineering",
+      "enabled": true,
+      "digestGroup": "main"
+    },
+    {
+      "id": "themarginalian",
+      "url": "https://www.themarginalian.org/feed/",
+      "title": "The Marginalian",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "escaping-flatland",
+      "url": "https://www.henrikkarlsson.xyz/feed",
+      "title": "Escaping Flatland",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "dynomight",
+      "url": "https://dynomight.net/feed.xml",
+      "title": "DYNOMIGHT",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "moretothat",
+      "url": "https://moretothat.com/feed/",
+      "title": "More To That",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "nplusonemag",
+      "url": "https://www.nplusonemag.com/feed/",
+      "title": "n+1",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "practical-ethics",
+      "url": "https://blog.practicalethics.ox.ac.uk/feed/",
+      "title": "Practical Ethics",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "explained-fp",
+      "url": "https://explained-from-first-principles.com/feed.xml",
+      "title": "Explained from First Principles",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "workingtheorys",
+      "url": "https://www.workingtheorys.com/feed",
+      "title": "Working Theorys",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "noted-jillianhess",
+      "url": "https://jillianhess.substack.com/feed",
+      "title": "Noted",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "get-down-shruti",
+      "url": "https://srajagopalan.substack.com/feed",
+      "title": "Get Down and Shruti",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "finshots",
+      "url": "https://finshots.in/archive/rss/",
+      "title": "Finshots",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "diary-review",
+      "url": "http://thediaryjunction.blogspot.com/feeds/posts/default",
+      "title": "The Diary Review",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "jstor-daily",
+      "url": "https://daily.jstor.org/feed/",
+      "title": "JSTOR Daily",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "strange-horizons",
+      "url": "https://strangehorizons.com/wordpress/feed/",
+      "title": "Strange Horizons",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "clarkesworld",
+      "url": "https://clarkesworldmagazine.com/feed/",
+      "title": "Clarkesworld Magazine",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "interesting-lit",
+      "url": "https://interestingliterature.com/feed/",
+      "title": "Interesting Literature",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "inky-fool",
+      "url": "https://blog.inkyfool.com/feeds/posts/default",
+      "title": "Inky Fool",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "pgdp-blog",
+      "url": "https://blog.pgdp.net/feed/",
+      "title": "Hot off the Press",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "the-millions",
+      "url": "https://themillions.com/feed",
+      "title": "The Millions",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "jvns",
+      "url": "https://jvns.ca/atom.xml",
+      "title": "Julia Evans",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "danluu",
+      "url": "https://danluu.com/atom.xml",
+      "title": "Dan Luu",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "aphyr",
+      "url": "https://aphyr.com/posts.atom",
+      "title": "Aphyr",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "idlewords",
+      "url": "https://idlewords.com/index.xml",
+      "title": "Idle Words",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "charity-wtf",
+      "url": "https://charity.wtf/feed",
+      "title": "charity.wtf",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "lucumr",
+      "url": "https://lucumr.pocoo.org/feed.atom",
+      "title": "Armin Ronacher",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "vickiboykis",
+      "url": "https://vickiboykis.com/index.xml",
+      "title": "Vicki Boykis",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "ludicity",
+      "url": "https://ludic.mataroa.blog/rss/",
+      "title": "Ludicity",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "stuffwithstuff",
+      "url": "https://journal.stuffwithstuff.com/rss.xml",
+      "title": "journal.stuffwithstuff.com",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "nullprogram",
+      "url": "https://nullprogram.com/feed/",
+      "title": "null program",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "samwho",
+      "url": "https://samwho.dev/rss.xml",
+      "title": "samwho.dev",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "technicshistory",
+      "url": "https://technicshistory.com/feed/",
+      "title": "Creatures of Thought",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "surfingcomplexity",
+      "url": "https://surfingcomplexity.blog/feed/",
+      "title": "Surfing Complexity",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "pragmatic-engineer",
+      "url": "https://newsletter.pragmaticengineer.com/feed",
+      "title": "The Pragmatic Engineer",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "cloudflare-blog",
+      "url": "https://blog.cloudflare.com/rss/",
+      "title": "The Cloudflare Blog",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "overreacted",
+      "url": "https://overreacted.io/rss.xml",
+      "title": "Overreacted",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "inclusive-components",
+      "url": "https://inclusive-components.design/rss/",
+      "title": "Inclusive Components",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "bair-blog",
+      "url": "https://bair.berkeley.edu/blog/feed.xml",
+      "title": "BAIR Blog",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "deep-learning-focus",
+      "url": "https://cameronrwolfe.substack.com/feed",
+      "title": "Deep (Learning) Focus",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "understanding-ai",
+      "url": "https://www.understandingai.org/feed",
+      "title": "Understanding AI",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "latent-space",
+      "url": "https://latent.space/feed",
+      "title": "Latent Space",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "curious-wavefunction",
+      "url": "https://feeds.feedburner.com/curiouswavefunction",
+      "title": "The Curious Wavefunction",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Science",
+      "enabled": true
+    },
+    {
+      "id": "triton-station",
+      "url": "https://tritonstation.com/feed/",
+      "title": "Triton Station",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Science",
+      "enabled": true
+    },
+    {
+      "id": "history-today",
+      "url": "https://www.historytoday.com/feed/rss.xml",
+      "title": "History Today",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "letterboxd-journal",
+      "url": "https://letterboxd.com/journal/rss/",
+      "title": "Letterboxd Journal",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Film & Culture",
+      "enabled": true
+    },
+    {
+      "id": "pbfcomics",
+      "url": "https://pbfcomics.com/feed/",
+      "title": "The Perry Bible Fellowship",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Offbeat & Comics",
+      "enabled": true
+    },
+    {
+      "id": "existential-comics",
+      "url": "https://existentialcomics.com/rss.xml",
+      "title": "Existential Comics",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Offbeat & Comics",
+      "enabled": true
+    },
+    {
+      "id": "math-bad-drawings",
+      "url": "https://mathwithbaddrawings.com/feed/",
+      "title": "Math with Bad Drawings",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Offbeat & Comics",
+      "enabled": true
+    },
+    {
+      "id": "the-oatmeal",
+      "url": "https://feeds.feedburner.com/oatmealfeed",
+      "title": "The Oatmeal",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Offbeat & Comics",
+      "enabled": true
+    },
+    {
+      "id": "still-drinking",
+      "url": "http://www.stilldrinking.org/rss/feed.xml",
+      "title": "Still Drinking",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Offbeat & Comics",
+      "enabled": true
+    },
+    {
+      "id": "usesthis",
+      "url": "https://usesthis.com/feed.atom",
+      "title": "The Setup",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Offbeat & Comics",
+      "enabled": true
+    },
+    {
+      "id": "mw-wotd",
+      "url": "https://www.merriam-webster.com/wotd/feed/rss2",
+      "title": "Merriam-Webster Word of the Day",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Offbeat & Comics",
       "enabled": true
     }
   ]
