@@ -1051,6 +1051,15 @@
       "digestGroup": "extra",
       "category": "Offbeat & Comics",
       "enabled": true
+    },
+    {
+      "id": "questionablecontent",
+      "url": "https://questionablecontent.net/QCRSS.xml",
+      "title": "Questionable Content",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Webcomics",
+      "enabled": true
     }
   ]
 }
