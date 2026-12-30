@@ -1051,6 +1051,285 @@
       "digestGroup": "main",
       "category": "Webcomics",
       "enabled": true
+    },
+    {
+      "id": "simonwillison",
+      "url": "https://simonwillison.net/atom/everything/",
+      "title": "Simon Willison",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "openai-engineering",
+      "url": "https://openai.com/news/engineering/rss.xml",
+      "title": "OpenAI Engineering",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "deepmind-blog",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "title": "Google DeepMind",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "mit-ai-news",
+      "url": "https://news.mit.edu/rss/topic/artificial-intelligence2",
+      "title": "MIT News — AI",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "huggingface-blog",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "title": "Hugging Face Blog",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "interconnects",
+      "url": "https://www.interconnects.ai/feed",
+      "title": "Interconnects",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "import-ai",
+      "url": "https://importai.substack.com/feed",
+      "title": "Import AI",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "zvi-blog",
+      "url": "https://thezvi.wordpress.com/feed/",
+      "title": "Don’t Worry About the Vase",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "AI",
+      "enabled": true
+    },
+    {
+      "id": "nautilus",
+      "url": "https://nautil.us/feed",
+      "title": "Nautilus",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Science",
+      "enabled": true
+    },
+    {
+      "id": "mit-press-reader",
+      "url": "https://thereader.mitpress.mit.edu/feed/",
+      "title": "MIT Press Reader",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Science",
+      "enabled": true
+    },
+    {
+      "id": "smithsonian-science",
+      "url": "https://www.smithsonianmag.com/rss/science-nature/",
+      "title": "Smithsonian Science & Nature",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Science",
+      "enabled": true
+    },
+    {
+      "id": "sciencedaily-top",
+      "url": "https://www.sciencedaily.com/rss/top/science.xml",
+      "title": "ScienceDaily Top Science",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Science",
+      "enabled": true
+    },
+    {
+      "id": "guardian-books",
+      "url": "https://www.theguardian.com/books/rss",
+      "title": "The Guardian Books",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "electric-lit",
+      "url": "https://electricliterature.com/feed/",
+      "title": "Electric Literature",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "reactor-mag",
+      "url": "https://reactormag.com/feed/",
+      "title": "Reactor",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "locus-mag",
+      "url": "https://locusmag.com/feed/",
+      "title": "Locus Online",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Literature & Books",
+      "enabled": true
+    },
+    {
+      "id": "works-in-progress",
+      "url": "https://www.worksinprogress.news/feed",
+      "title": "Works in Progress",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "construction-physics",
+      "url": "https://www.construction-physics.com/feed",
+      "title": "Construction Physics",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "noahpinion",
+      "url": "https://www.noahpinion.blog/feed",
+      "title": "Noahpinion",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "newyorker-culture",
+      "url": "https://www.newyorker.com/feed/culture",
+      "title": "The New Yorker Culture",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Longform & Ideas",
+      "enabled": true
+    },
+    {
+      "id": "booooooom",
+      "url": "https://www.booooooom.com/feed/",
+      "title": "Booooooom",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Art & Illustration",
+      "enabled": true
+    },
+    {
+      "id": "aftermath-gaming",
+      "url": "https://aftermath.site/rss/",
+      "title": "Aftermath",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Gaming",
+      "enabled": true
+    },
+    {
+      "id": "polygon",
+      "url": "https://www.polygon.com/feed/",
+      "title": "Polygon",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Gaming",
+      "enabled": true
+    },
+    {
+      "id": "chess-com-news",
+      "url": "https://www.chess.com/rss/news",
+      "title": "Chess.com News",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Chess",
+      "enabled": true
+    },
+    {
+      "id": "xkcd",
+      "url": "https://xkcd.com/rss.xml",
+      "title": "xkcd",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Webcomics",
+      "enabled": true
+    },
+    {
+      "id": "poorlydrawnlines",
+      "url": "https://poorlydrawnlines.com/feed/",
+      "title": "Poorly Drawn Lines",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Webcomics",
+      "enabled": true
+    },
+    {
+      "id": "penny-arcade",
+      "url": "https://www.penny-arcade.com/feed",
+      "title": "Penny Arcade",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Webcomics",
+      "enabled": true
+    },
+    {
+      "id": "404media",
+      "url": "https://www.404media.co/rss/",
+      "title": "404 Media",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "hn-200pts",
+      "url": "https://hnrss.org/frontpage?points=200",
+      "title": "HN Top (200+ pts)",
+      "cadenceHours": 6,
+      "digestGroup": "main",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "fly-io-blog",
+      "url": "https://fly.io/blog/feed.xml",
+      "title": "Fly.io Blog",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Tech & Engineering",
+      "enabled": true
+    },
+    {
+      "id": "rogerebert",
+      "url": "https://www.rogerebert.com/feed",
+      "title": "Roger Ebert",
+      "cadenceHours": 6,
+      "digestGroup": "extra",
+      "category": "Film & Culture",
+      "enabled": true
     }
   ]
 }
