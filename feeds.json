@@ -544,7 +544,7 @@
       "url": "https://explosm.net/rss.xml",
       "title": "Explosm.net",
       "cadenceHours": 6,
-      "category": "Offbeat & Comics",
+      "category": "Webcomics",
       "enabled": true,
       "digestGroup": "main"
     },
@@ -553,7 +553,7 @@
       "url": "https://www.smbc-comics.com/comic/rss",
       "title": "Saturday Morning Breakfast Cereal",
       "cadenceHours": 6,
-      "category": "Offbeat & Comics",
+      "category": "Webcomics",
       "enabled": true,
       "digestGroup": "main"
     },
@@ -969,15 +969,6 @@
       "cadenceHours": 6,
       "digestGroup": "extra",
       "category": "Science",
-      "enabled": true
-    },
-    {
-      "id": "history-today",
-      "url": "https://www.historytoday.com/feed/rss.xml",
-      "title": "History Today",
-      "cadenceHours": 6,
-      "digestGroup": "extra",
-      "category": "Longform & Ideas",
       "enabled": true
     },
     {
