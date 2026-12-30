@@ -1,6 +1,5 @@
 import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { normalizeFeedUrl } from "../src/sanitize.js";
@@ -154,8 +153,7 @@ function runCli(argv: string[]): void {
 
   try {
     const targetFlag = isLocal ? "--local" : "--remote";
-    const req = createRequire(import.meta.url);
-    const wranglerBin = req.resolve("wrangler/bin/wrangler.js");
+    const wranglerBin = path.resolve(process.cwd(), "node_modules/wrangler/bin/wrangler.js");
     const wranglerArgs = [wranglerBin, "d1", "execute", dbName, targetFlag, `--file=${tmpFile}`];
     console.log(`Syncing ${config.feeds.length} feeds to D1 '${dbName}' (${targetFlag})...`);
 

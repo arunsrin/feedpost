@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { createRequire } from "node:module";
+import path from "node:path";
 
 interface CategoryStatRow {
   digest_group: string;
@@ -29,8 +29,7 @@ interface DigestSummaryRow {
 }
 
 function runD1Json<T>(sql: string, dbName: string, isLocal: boolean): T[][] {
-  const req = createRequire(import.meta.url);
-  const wranglerBin = req.resolve("wrangler/bin/wrangler.js");
+  const wranglerBin = path.resolve(process.cwd(), "node_modules/wrangler/bin/wrangler.js");
   const targetFlag = isLocal ? "--local" : "--remote";
   const result = spawnSync(
     process.execPath,
