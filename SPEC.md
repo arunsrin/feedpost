@@ -402,3 +402,17 @@ CREATE TABLE IF NOT EXISTS meta (
 - [ ] Valid `multipart/alternative` (plain text + HTML) digest sent via `send_email` only when unsent items exist (or a feed newly hits 5 consecutive errors).
 - [ ] Duplicate cron invocations never double-send; failed sends keep items queued for retry.
 - [ ] Automated test suite passes (`npm test` + `tsc --noEmit`).
+
+---
+
+## 14. Post-MVP Additions (Implemented)
+
+The live service includes these refinements beyond the original MVP spec:
+
+- **Separate `digestGroup` streams (`migrations/0002_digest_group.sql`):** Supports independent email digests on the same cadence bucket (`main` vs `extra`, both on `6h`), using `<digest_group>:`-prefixed `slot_key`s for non-`main` groups to preserve the original `UNIQUE(cadence_hours, slot_key)` constraint without rebuilding `digests` in D1. Distinct `List-Id` headers: `<bucket-6h.feedpost.local>` (`main`) and `<extra-6h.feedpost.local>` (`extra`).
+- **Immediate `[1/N]` pagination:** Exceeding `MAX_ITEMS_PER_DIGEST` (`40`) dispatches all parts in the same slot (`[1/2]`, `[2/2]`, … up to `MAX_PARTS_PER_SLOT = 5` = 200 items/group/slot) with distinct `:part-N` `slot_key` and `-pN` `Message-ID` values. `Feed Errors` appear only on `[1/N]`.
+- **Category overview strip & header banners:** Digest HTML/text now includes a compact category count strip below the header and `#0284c7` left-accented category banners.
+- **Prefix-truncated streaming & 50-item cap:** Large full-text RSS/RDF/Atom feeds (> `512 KiB`) stream the top `512 KiB` and parse complete `<item>`/`<entry>` elements instead of failing; parsed items per feed are capped at `50` to stay inside the 10 ms CPU limit.
+- **RSS 1.0 (RDF), charset sniffing & `mimetext/browser`:** Added RDF sibling-`<item>` support, linear quote-/comment-/CDATA-aware XML scanning, single-pass entity handling, `Content-Type`/XML-prolog charset decoding, RFC 5322 UTF-8 `quoted-printable` encoding (≤ 76 octets/line), and dropped `nodejs_compat` (`~250 KiB / gzip ~50 KiB`).
+- **`error_notified_at` column (`migrations/0001_init.sql`):** Makes `consecutive_errors >= 5` reporting exact and one-shot per error streak, resetting on recovery (`200`/`304`).
+- **`npm run stats` CLI (`scripts/stats.ts`):** Local D1 activity, idle/failing feed, and recent digest report (chosen over a public `/stats` HTTP route to keep attack surface minimal).
